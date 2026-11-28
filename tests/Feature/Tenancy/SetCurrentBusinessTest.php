@@ -7,10 +7,6 @@ use Illuminate\Support\Facades\Route;
 
 beforeEach(function () {
     Route::middleware(['web', 'auth', 'business'])->get('/_t', fn () => (string) app(CurrentBusiness::class)->id());
-    if (! Route::has('login')) {
-        // Temporary stand-in until the real login route exists (Task 3).
-        Route::get('/login', fn () => 'login')->name('login');
-    }
     app('router')->getRoutes()->refreshNameLookups();
 });
 

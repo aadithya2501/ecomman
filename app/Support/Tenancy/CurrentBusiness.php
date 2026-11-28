@@ -12,6 +12,7 @@ final class CurrentBusiness
     public function set(Business $business): void
     {
         $this->business = $business;
+        $this->scopePermissionsTo($business->id);
     }
 
     public function get(): ?Business
@@ -32,5 +33,13 @@ final class CurrentBusiness
     public function forget(): void
     {
         $this->business = null;
+        $this->scopePermissionsTo(null);
+    }
+
+    /** Roles are per shop; drop any roles already loaded for another shop. */
+    private function scopePermissionsTo(?int $businessId): void
+    {
+        setPermissionsTeamId($businessId);
+        auth()->user()?->unsetRelation('roles')->unsetRelation('permissions');
     }
 }

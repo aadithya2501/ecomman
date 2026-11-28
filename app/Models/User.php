@@ -7,11 +7,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, HasRoles, Notifiable;
 
     /** is_super_admin is deliberately not mass assignable. */
     protected $fillable = [
@@ -55,5 +57,32 @@ class User extends Authenticatable
         }
 
         return $this->activeBusinesses()->whereKey($business->id)->exists();
+    }
+
+    /** Give this user exactly one role in the given shop. */
+    public function assignRoleIn(Business $business, string $role): void
+    {
+        $previous = getPermissionsTeamId();
+        setPermissionsTeamId($business->id);
+
+        try {
+            $this->unsetRelation('roles')->syncRoles([$role]);
+        } finally {
+            setPermissionsTeamId($previous);
+            $this->unsetRelation('roles')->unsetRelation('permissions');
+        }
+    }
+
+    /** The role key this user holds in the given shop, if any. */
+    public function roleIn(Business $business): ?string
+    {
+        $tables = config('permission.table_names');
+
+        return DB::table($tables['model_has_roles'])
+            ->join($tables['roles'], $tables['roles'].'.id', '=', $tables['model_has_roles'].'.role_id')
+            ->where($tables['model_has_roles'].'.model_type', $this->getMorphClass())
+            ->where($tables['model_has_roles'].'.model_id', $this->getKey())
+            ->where($tables['model_has_roles'].'.business_id', $business->id)
+            ->value($tables['roles'].'.name');
     }
 }
