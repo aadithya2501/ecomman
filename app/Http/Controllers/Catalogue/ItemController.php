@@ -62,6 +62,7 @@ final class ItemController extends Controller
         return view('catalogue.items.show', [
             'item' => $item->load(['unit', 'altUnit', 'category']),
             'business' => $this->current->require(),
+            'movements' => $item->movements()->with('user')->latest('id')->paginate(25),
         ]);
     }
 

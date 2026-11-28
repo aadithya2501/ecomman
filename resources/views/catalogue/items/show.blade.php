@@ -20,7 +20,8 @@
             </p>
         </div>
         <div class="flex flex-wrap gap-2">
-            @stack('item-actions')
+            @can('stock.receive')<x-button :href="route('stock.in.create', $item)" variant="secondary"><x-heroicon-m-arrow-down-tray class="size-4" />{{ __('Stock in') }}</x-button>@endcan
+            @can('stock.adjust')<x-button :href="route('stock.adjust.create', $item)" variant="secondary"><x-heroicon-m-adjustments-horizontal class="size-4" />{{ __('Adjust') }}</x-button>@endcan
             @can('items.manage')<x-button :href="route('items.edit', $item)" variant="secondary"><x-heroicon-m-pencil-square class="size-4" />{{ __('Edit') }}</x-button>@endcan
         </div>
     </div>
@@ -59,5 +60,7 @@
         </x-card>
     </div>
 
-    @stack('item-sections')
+    @can('stock.view')
+        @include('catalogue.items._movements')
+    @endcan
 @endsection

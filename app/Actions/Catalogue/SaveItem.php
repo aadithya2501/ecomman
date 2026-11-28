@@ -2,11 +2,13 @@
 
 namespace App\Actions\Catalogue;
 
+use App\Enums\StockMovementType;
 use App\Models\Item;
 use App\Models\Unit;
 use App\Models\User;
 use App\Support\Money;
 use App\Support\Quantity;
+use App\Support\Stock\StockLedger;
 use App\Support\Tenancy\CurrentBusiness;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -19,7 +21,7 @@ use InvalidArgumentException;
  */
 final class SaveItem
 {
-    public function __construct(private CurrentBusiness $current) {}
+    public function __construct(private CurrentBusiness $current, private StockLedger $ledger) {}
 
     /** @param  array<string, mixed>  $data  validated by SaveItemRequest::rulesFor */
     public function handle(array $data, User $by, ?Item $item = null): Item
@@ -68,9 +70,17 @@ final class SaveItem
             $attributes['track_serials'] = (bool) ($data['track_serials'] ?? false);
         }
 
-        return DB::transaction(function () use ($item, $attributes) {
+        // Opening stock is only taken when the item is created; later changes go through stock forms.
+        $openingMilli = $item === null ? $this->quantity($data, 'opening_stock', $baseUnit, allowZero: true) : null;
+
+        return DB::transaction(function () use ($item, $attributes, $openingMilli) {
             if ($item === null) {
-                return Item::create($attributes);
+                $created = Item::create($attributes);
+                if ($openingMilli) {
+                    $this->ledger->record($created, $openingMilli, StockMovementType::Opening);
+                }
+
+                return $created;
             }
 
             $item->update($attributes);

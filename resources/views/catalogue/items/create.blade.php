@@ -9,7 +9,7 @@
         <form method="POST" action="{{ route('items.store') }}" class="mt-6">
             @csrf
             @businessField
-            @include('catalogue.items._form')
+            @include('catalogue.items._form', ['openingStockField' => view('catalogue.items._opening-stock')])
             <div class="mt-6 flex justify-end gap-3">
                 <x-button :href="route('items.index')" variant="secondary">{{ __('Cancel') }}</x-button>
                 <x-button>{{ __('Save item') }}</x-button>

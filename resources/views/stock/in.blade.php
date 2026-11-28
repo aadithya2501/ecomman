@@ -1,0 +1,21 @@
+@extends('layouts.app')
+
+@section('title', __('Stock in'))
+
+@section('content')
+    <div class="mx-auto max-w-xl">
+        @include('stock._header', ['title' => __('Stock in')])
+        <x-card class="mt-6 p-6">
+            <form method="POST" action="{{ route('stock.in.store', $item) }}" class="space-y-5">
+                @csrf @businessField
+                @include('stock._quantity')
+                @stack('stock-in-fields')
+                <x-form.input name="note" :label="__('Note (optional)')" :placeholder="__('e.g. Delivery from supplier')" maxlength="255" />
+                <div class="flex justify-end gap-3">
+                    <x-button :href="route('items.show', $item)" variant="secondary">{{ __('Cancel') }}</x-button>
+                    <x-button>{{ __('Add to stock') }}</x-button>
+                </div>
+            </form>
+        </x-card>
+    </div>
+@endsection

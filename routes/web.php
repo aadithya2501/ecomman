@@ -7,6 +7,8 @@ use App\Http\Controllers\Catalogue\UnitController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Platform\BusinessController as PlatformBusinessController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\Stock\StockAdjustmentController;
+use App\Http\Controllers\Stock\StockInController;
 use App\Http\Controllers\SwitchBusinessController;
 use App\Http\Controllers\ThemeController;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +42,15 @@ Route::middleware(['auth', 'business'])->group(function () {
     });
 
     Route::resource('items', ItemController::class)->only(['index', 'show'])->middleware('can:items.view');
+
+    Route::middleware('can:stock.receive')->group(function () {
+        Route::get('/items/{item}/stock-in', [StockInController::class, 'create'])->name('stock.in.create');
+        Route::post('/items/{item}/stock-in', [StockInController::class, 'store'])->name('stock.in.store');
+    });
+    Route::middleware('can:stock.adjust')->group(function () {
+        Route::get('/items/{item}/adjust', [StockAdjustmentController::class, 'create'])->name('stock.adjust.create');
+        Route::post('/items/{item}/adjust', [StockAdjustmentController::class, 'store'])->name('stock.adjust.store');
+    });
 
     // Placeholder until the settings module lands (Plan 2).
     Route::view('/settings', 'placeholder', ['title' => 'Settings'])
