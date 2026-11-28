@@ -17,7 +17,10 @@ final class CategoryController extends Controller
 
     public function index(): View
     {
-        return view('catalogue.categories.index', ['categories' => Category::orderBy('name')->get()]);
+        return view('catalogue.categories.index', [
+            'categories' => Category::orderBy('name')->get(),
+            'deleted' => Category::onlyTrashed()->orderBy('name')->get(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -36,7 +39,7 @@ final class CategoryController extends Controller
 
     public function destroy(Category $category): RedirectResponse
     {
-        $used = Item::where('category_id', $category->id)->count();
+        $used = Item::withTrashed()->where('category_id', $category->id)->count();
 
         if ($used > 0) {
             return back()->with('error', __('This is used by :count items. Move them first.', ['count' => $used]));
@@ -47,12 +50,19 @@ final class CategoryController extends Controller
         return redirect()->route('categories.index')->with('status', __('Category deleted.'));
     }
 
+    public function restore(Category $category): RedirectResponse
+    {
+        $category->restore();
+
+        return redirect()->route('categories.index')->with('status', __('Category restored.'));
+    }
+
     /** @return array{name: string} */
     private function validated(Request $request, ?Category $category = null): array
     {
         return $request->validate([
             'name' => ['required', 'string', 'max:80',
                 Rule::unique('categories', 'name')->where('business_id', $this->current->id())->ignore($category)],
-        ]);
+        ], ['name.unique' => __('This name is already used, possibly by a deleted category. Restore it from the Deleted list.')]);
     }
 }

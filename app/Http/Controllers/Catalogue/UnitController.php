@@ -17,7 +17,10 @@ final class UnitController extends Controller
 
     public function index(): View
     {
-        return view('catalogue.units.index', ['units' => Unit::orderBy('name')->get()]);
+        return view('catalogue.units.index', [
+            'units' => Unit::orderBy('name')->get(),
+            'deleted' => Unit::onlyTrashed()->orderBy('name')->get(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -43,7 +46,8 @@ final class UnitController extends Controller
 
     public function destroy(Unit $unit): RedirectResponse
     {
-        $used = Item::where(fn ($q) => $q->where('unit_id', $unit->id)->orWhere('alt_unit_id', $unit->id))->count();
+        // Deleted items count too: restoring one must find its unit.
+        $used = Item::withTrashed()->where(fn ($q) => $q->where('unit_id', $unit->id)->orWhere('alt_unit_id', $unit->id))->count();
 
         if ($used > 0) {
             return back()->with('error', __('This is used by :count items. Move them first.', ['count' => $used]));
@@ -52,6 +56,13 @@ final class UnitController extends Controller
         $unit->delete();
 
         return redirect()->route('units.index')->with('status', __('Unit deleted.'));
+    }
+
+    public function restore(Unit $unit): RedirectResponse
+    {
+        $unit->restore();
+
+        return redirect()->route('units.index')->with('status', __('Unit restored.'));
     }
 
     /** @return array{name: string, code: string, allows_decimal: bool} */
@@ -63,7 +74,10 @@ final class UnitController extends Controller
             'name' => ['required', 'string', 'max:40'],
             'code' => ['required', 'regex:/^[a-z][a-z0-9]{0,11}$/',
                 Rule::unique('units', 'code')->where('business_id', $this->current->id())->ignore($unit)],
-        ], ['code.regex' => __('Use a short code of letters and numbers, like pcs or m.')]);
+        ], [
+            'code.regex' => __('Use a short code of letters and numbers, like pcs or m.'),
+            'code.unique' => __('This code is already used, possibly by a deleted unit. Restore it from the Deleted list.'),
+        ]);
 
         return [...$data, 'allows_decimal' => $request->boolean('allows_decimal')];
     }

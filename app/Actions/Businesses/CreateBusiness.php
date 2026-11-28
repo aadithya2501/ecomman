@@ -29,7 +29,7 @@ final class CreateBusiness
         $base = Str::slug($name) ?: 'shop';
         $slug = $base;
 
-        for ($i = 2; Business::where('slug', $slug)->exists(); $i++) {
+        for ($i = 2; Business::withTrashed()->where('slug', $slug)->exists(); $i++) {
             $slug = "{$base}-{$i}";
         }
 

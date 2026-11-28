@@ -26,10 +26,24 @@
                     <x-button variant="secondary">{{ __('Save') }}</x-button>
                     <button type="submit" form="delete-category-{{ $category->id }}" class="rounded-xl px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10">{{ __('Delete') }}</button>
                 </form>
-                <form id="delete-category-{{ $category->id }}" method="POST" action="{{ route('categories.destroy', $category) }}" hidden>@csrf @method('DELETE') @businessField</form>
+                <form id="delete-category-{{ $category->id }}" method="POST" action="{{ route('categories.destroy', $category) }}" data-confirm="{{ __('Delete this? You can restore it later.') }}" hidden>@csrf @method('DELETE') @businessField</form>
             @empty
                 <p class="px-5 py-10 text-center text-sm text-zinc-500">{{ __('No categories yet.') }}</p>
             @endforelse
         </x-card>
+
+        @if ($deleted->isNotEmpty())
+            <h3 class="mt-8 text-sm font-semibold text-zinc-500">{{ __('Deleted') }}</h3>
+            <x-card class="mt-2 divide-y divide-zinc-100 dark:divide-white/5">
+                @foreach ($deleted as $gone)
+                    <div class="flex items-center justify-between px-5 py-3 text-sm">
+                        <span class="text-zinc-500">{{ $gone->name }}@isset($gone->code) <span class="font-mono">({{ $gone->code }})</span>@endisset</span>
+                        <form method="POST" action="{{ route('categories.restore', $gone) }}">@csrf @businessField
+                            <button class="rounded-lg px-2.5 py-1 font-medium text-accent hover:bg-accent/10">{{ __('Restore') }}</button>
+                        </form>
+                    </div>
+                @endforeach
+            </x-card>
+        @endif
     </div>
 @endsection
