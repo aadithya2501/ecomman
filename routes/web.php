@@ -56,6 +56,7 @@ Route::middleware(['auth', 'business'])->group(function () {
     });
 
     Route::resource('items', ItemController::class)->only(['index', 'show'])->middleware('can:items.view');
+    Route::get('/items/{item}/movements', [ItemController::class, 'movements'])->middleware('can:stock.view')->name('items.movements');
 
     Route::get('/stock/low', LowStockController::class)->middleware('can:stock.view')->name('stock.low');
     Route::middleware('can:stock.receive')->group(function () {

@@ -29,7 +29,7 @@ export function initDataTables() {
             deferLoading: Number($table.data('total')) || 0,
             ajax: { url: $table.data('source'), data: (d) => Object.assign(d, filters()) },
             columns: columns.map((c) => ({ data: c.data, orderable: c.orderable, className: c.className })),
-            order: firstSortable >= 0 ? [[firstSortable, 'asc']] : [],
+            order: $table.data('order') || (firstSortable >= 0 ? [[firstSortable, 'asc']] : []),
             pageLength: 50,
             lengthChange: false,
             autoWidth: false,

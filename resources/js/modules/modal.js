@@ -3,6 +3,9 @@ import { text } from './messages';
 import { showToast } from './toast';
 import { reloadTables } from './datatable';
 import { validateForms } from './validation';
+import { initFormWidgets } from './forms';
+
+const TOAST_KEY = 'kada.toast';
 
 /*
  * One pop-up for the app. Links with [data-modal] open their href as a pop-up
@@ -30,6 +33,7 @@ function open(title, $content, size = 'md') {
     $m.find('[data-modal-body]').empty().append($content);
     $m.prop('hidden', false);
     $('body').addClass('overflow-hidden');
+    initFormWidgets($m);
     validateForms($m);
     setTimeout(() => $m.find('[data-modal-body]').find('input:not([type=hidden]), select, textarea').filter(':visible').first().trigger('focus'), 30);
 }
@@ -93,8 +97,12 @@ function showFieldErrors(form, errors) {
 
     Object.entries(errors || {}).forEach(([key, messages]) => {
         const name = key.replace(/\.([^.]+)/g, '[$1]'); // shop.name → shop[name]
-        if ($form.find(`[name="${name}"]`).length && validator) byField[name] = messages[0];
-        else general.push(messages[0]);
+        if ($form.find(`[name="${name}"]`).length && validator) {
+            byField[name] = messages[0];
+            general.push(...messages.slice(1)); // e.g. every bad row of an import
+        } else {
+            general.push(...messages);
+        }
     });
 
     if (validator) validator.showErrors(byField);
@@ -106,20 +114,42 @@ function showFieldErrors(form, errors) {
     }
 }
 
+/** Reload the page but keep the success message for after it loads. */
+function reloadWithToast(message) {
+    try {
+        window.sessionStorage.setItem(TOAST_KEY, message || '');
+    } catch (e) {
+        // Storage unavailable: the reload still shows the new data.
+    }
+    window.location.reload();
+}
+
 function afterSuccess(response) {
     closeModal();
+    const message = response && response.message;
     if (response && response.redirect) {
         window.location.href = response.redirect;
         return;
     }
-    if (!reloadTables()) {
-        window.location.reload();
+    // Pages that show figures outside a table (e.g. an item's stock) reload to stay correct.
+    if ($('[data-reload-on-save]').length || !reloadTables()) {
+        reloadWithToast(message);
         return;
     }
-    showToast(response && response.message);
+    showToast(message);
 }
 
 export function initModals() {
+    try {
+        const pending = window.sessionStorage.getItem(TOAST_KEY);
+        if (pending !== null) {
+            window.sessionStorage.removeItem(TOAST_KEY);
+            showToast(pending);
+        }
+    } catch (e) {
+        // No storage: nothing to show.
+    }
+
     $(document).on('click', 'a[data-modal]', function (event) {
         if (event.metaKey || event.ctrlKey || event.shiftKey) return; // let "open in new tab" work
         event.preventDefault();
@@ -165,7 +195,7 @@ export function initModals() {
             }
             send(form)
                 .done((response) => {
-                    if (!reloadTables()) window.location.reload();
+                    if ($('[data-reload-on-save]').length || !reloadTables()) reloadWithToast(response && response.message);
                     else showToast(response && response.message);
                 })
                 .fail((xhr) => showToast((xhr.responseJSON && xhr.responseJSON.message) || text('errorGeneric'), 'error'));

@@ -21,8 +21,19 @@ final class DataTable
 
     public const MAX_PAGE = 100;
 
-    /** @param  array<string, array{render: Closure, sort?: ?string, search?: bool}>  $columns */
+    /** @var array{0: string, 1: string}|null column key and direction used when the browser asks for none */
+    private ?array $defaultOrder = null;
+
+    /** @param  array<string, array{render: Closure, sort?: mixed, search?: bool}>  $columns */
     public function __construct(private Builder $query, private array $columns, private array $searchColumns = []) {}
+
+    /** Order used for the first page and whenever the request names no sortable column. */
+    public function defaultOrder(string $key, string $direction = 'asc'): self
+    {
+        $this->defaultOrder = [$key, $direction === 'desc' ? 'desc' : 'asc'];
+
+        return $this;
+    }
 
     /** @param  array<string, array{render: Closure, sort?: ?string}>  $columns  @param list<string> $searchColumns SQL columns matched by the search box */
     public static function of(Builder $query, array $columns, array $searchColumns = []): self
@@ -86,8 +97,15 @@ final class DataTable
             $query->orderBy($sql, strtolower((string) ($order['dir'] ?? '')) === 'desc' ? 'desc' : 'asc');
         }
 
+        $tieBreak = 'asc';
+        if (! $applied && $this->defaultOrder !== null) {
+            [$key, $direction] = $this->defaultOrder;
+            $query->reorder()->orderBy($this->columns[$key]['sort'], $direction);
+            $tieBreak = $direction;
+        }
+
         // A stable final order so paging never repeats or skips a row.
-        $query->orderBy($query->getModel()->getQualifiedKeyName());
+        $query->orderBy($query->getModel()->getQualifiedKeyName(), $tieBreak);
     }
 
     /** Column titles/flags for the browser (data-columns). */

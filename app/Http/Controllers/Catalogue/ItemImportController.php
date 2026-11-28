@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Catalogue;
 
 use App\Actions\Catalogue\ImportItems;
 use App\Http\Controllers\Controller;
+use App\Http\Responses\FormResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 final class ItemImportController extends Controller
@@ -18,7 +21,7 @@ final class ItemImportController extends Controller
         return view('catalogue.items.import');
     }
 
-    public function store(Request $request, ImportItems $import): RedirectResponse
+    public function store(Request $request, ImportItems $import): JsonResponse|RedirectResponse
     {
         $request->validate(['file' => ['required', 'file', 'mimes:csv,txt', 'max:2048']]);
 
@@ -33,12 +36,16 @@ final class ItemImportController extends Controller
                 ->map(fn (string $message, int $row) => $row === 0 ? $message : __('Row :row: :message', ['row' => $row, 'message' => $message]))
                 ->values();
 
+            if ($request->expectsJson()) {
+                throw ValidationException::withMessages(['file' => $messages->take(self::SHOWN_ERRORS)->all()]);
+            }
+
             return back()
                 ->withErrors(['file' => $messages->take(self::SHOWN_ERRORS)->all()])
                 ->with('import_error_count', $messages->count());
         }
 
-        return redirect()->route('items.index')->with('status', __(':count items imported.', ['count' => $result->created]));
+        return FormResponse::done($request, __(':count items imported.', ['count' => $result->created]), route('items.index'));
     }
 
     public function template(): Response

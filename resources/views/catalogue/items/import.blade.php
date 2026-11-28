@@ -1,14 +1,14 @@
-@extends('layouts.app')
+@extends(\App\Support\Ui\Layout::forRequest())
 
 @section('title', __('Import items'))
 
 @section('content')
     <div class="mx-auto max-w-3xl">
-        <a href="{{ route('items.index') }}" class="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white"><x-heroicon-m-arrow-left class="size-4" />{{ __('Items') }}</a>
-        <h2 class="mt-3 text-xl font-semibold tracking-tight">{{ __('Import items') }}</h2>
+        <a data-page-only href="{{ route('items.index') }}" class="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white"><x-heroicon-m-arrow-left class="size-4" />{{ __('Items') }}</a>
+        <h2 data-page-only class="mt-3 text-xl font-semibold tracking-tight">{{ __('Import items') }}</h2>
         <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ __('Add many items at once from a spreadsheet. In Excel or Google Sheets, use File → Save as / Download → CSV.') }}</p>
 
-        <x-card class="mt-6 p-6">
+        <x-card class="mt-6 p-6 [#app-modal_&]:mt-0 [#app-modal_&]:p-0 [#app-modal_&]:shadow-none [#app-modal_&]:ring-0">
             @if ($errors->has('file'))
                 <div class="mb-5 rounded-xl bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-600/10 dark:bg-red-500/10 dark:text-red-200">
                     <p class="font-medium">{{ __('Nothing was imported. Fix these and upload again:') }}</p>

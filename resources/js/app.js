@@ -3,7 +3,7 @@ import { initThemeToggle } from './modules/theme';
 import { initDropdowns } from './modules/dropdown';
 import { initSidebar } from './modules/sidebar';
 import { initTableSearch } from './modules/table-search';
-import { initSerialInputs } from './modules/serial-inputs';
+import { initFormWidgets, initAccentPreview } from './modules/forms';
 import { initValidation } from './modules/validation';
 import { initDataTables } from './modules/datatable';
 import { initModals } from './modules/modal';
@@ -28,32 +28,10 @@ $(() => {
     initDropdowns();
     initSidebar();
     initTableSearch();
-    initSerialInputs();
+    initFormWidgets();
+    initAccentPreview();
     initValidation();
     initDataTables();
     initModals();
     initShortcuts();
-});
-
-// Adjust form: show new-serial boxes when adding, the in-stock picker when removing.
-$(() => {
-    const $direction = $('input[name="direction"]');
-    if (!$('[data-adjust-serials]').length) return;
-    const sync = () => {
-        const dir = $direction.filter(':checked').val();
-        $('[data-adjust-serials]').each(function () {
-            const active = $(this).data('adjust-serials') === dir;
-            $(this).prop('hidden', !active).find('input').prop('disabled', !active);
-        });
-    };
-    $direction.on('change', sync);
-    $('#quantity').on('input', sync);
-    sync();
-});
-
-// Settings: preview the brand colour while picking it.
-$(() => {
-    $('[data-accent-picker]').on('input', function () {
-        $('[data-accent-preview]').css('--accent', this.value);
-    });
 });
