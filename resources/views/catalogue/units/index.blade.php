@@ -14,7 +14,7 @@
             <form method="POST" action="{{ route('units.store') }}" class="grid gap-4 sm:grid-cols-[1fr_8rem_auto_auto] sm:items-end">
                 @csrf @businessField
                 <x-form.input name="name" :label="__('Name')" :placeholder="__('e.g. Roll')" required />
-                <x-form.input name="code" :label="__('Short code')" placeholder="roll" required />
+                <x-form.input name="code" :label="__('Short code')" placeholder="roll" required maxlength="12" data-rule-unitcode="true" />
                 <label class="flex items-center gap-2 pb-2.5 text-sm"><input type="checkbox" name="allows_decimal" value="1" class="size-4 rounded border-zinc-300 text-accent accent-accent">{{ __('Decimals') }}</label>
                 <x-button>{{ __('Add unit') }}</x-button>
             </form>
@@ -24,8 +24,8 @@
             @forelse ($units as $unit)
                 <form method="POST" action="{{ route('units.update', $unit) }}" class="grid items-center gap-3 px-5 py-3 sm:grid-cols-[1fr_8rem_auto_auto]">
                     @csrf @method('PUT') @businessField
-                    <input name="name" value="{{ $unit->name }}" aria-label="{{ __('Name') }}" class="rounded-xl border-0 bg-transparent px-3 py-2 text-sm ring-1 ring-zinc-200 focus:ring-2 focus:ring-accent dark:ring-white/10">
-                    <input name="code" value="{{ $unit->code }}" aria-label="{{ __('Short code') }}" class="rounded-xl border-0 bg-transparent px-3 py-2 font-mono text-sm ring-1 ring-zinc-200 focus:ring-2 focus:ring-accent dark:ring-white/10">
+                    <input name="name" value="{{ $unit->name }}" required maxlength="40" aria-label="{{ __('Name') }}" class="rounded-xl border-0 bg-transparent px-3 py-2 text-sm ring-1 ring-zinc-200 focus:ring-2 focus:ring-accent dark:ring-white/10">
+                    <input name="code" value="{{ $unit->code }}" required maxlength="12" data-rule-unitcode="true" aria-label="{{ __('Short code') }}" class="rounded-xl border-0 bg-transparent px-3 py-2 font-mono text-sm ring-1 ring-zinc-200 focus:ring-2 focus:ring-accent dark:ring-white/10">
                     <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="allows_decimal" value="1" @checked($unit->allows_decimal) class="size-4 rounded border-zinc-300 text-accent accent-accent">{{ __('Decimals') }}</label>
                     <div class="flex gap-2">
                         <x-button variant="secondary">{{ __('Save') }}</x-button>

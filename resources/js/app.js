@@ -4,6 +4,7 @@ import { initDropdowns } from './modules/dropdown';
 import { initSidebar } from './modules/sidebar';
 import { initTableSearch } from './modules/table-search';
 import { initSerialInputs } from './modules/serial-inputs';
+import { initValidation } from './modules/validation';
 
 window.$ = window.jQuery = $;
 
@@ -25,6 +26,7 @@ $(() => {
     initSidebar();
     initTableSearch();
     initSerialInputs();
+    initValidation();
 });
 
 // Adjust form: show new-serial boxes when adding, the in-stock picker when removing.

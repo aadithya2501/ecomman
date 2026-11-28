@@ -35,7 +35,7 @@
                     </fieldset>
                 @endif
                 <x-form.select name="reason" :label="__('Reason')" :placeholder="__('Pick a reason')"
-                    :options="collect(\App\Enums\AdjustmentReason::cases())->mapWithKeys(fn ($r) => [$r->value => $r->label()])->all()" />
+                    :options="collect(\App\Enums\AdjustmentReason::cases())->mapWithKeys(fn ($r) => [$r->value => $r->label()])->all()" required />
                 <x-form.input name="note" :label="__('Note (optional)')" maxlength="255" />
                 <div class="flex justify-end gap-3">
                     <x-button :href="route('items.show', $item)" variant="secondary">{{ __('Cancel') }}</x-button>

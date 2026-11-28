@@ -10,6 +10,7 @@
             if (window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
         } catch (e) {}
     </script>
+    @include('partials.validation-messages')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full bg-surface font-sans text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">

@@ -1,10 +1,10 @@
             <x-card class="p-6">
                 <h3 class="text-sm font-semibold">{{ __('Shop details') }}</h3>
                 <div class="mt-4 grid gap-5 sm:grid-cols-2">
-                    <div class="sm:col-span-2"><x-form.input name="name" :label="__('Shop name')" :value="$business->name" required /></div>
-                    <x-form.input name="gstin" :label="__('GSTIN (optional)')" :value="$business->gstin" maxlength="15" class="uppercase" />
+                    <div class="sm:col-span-2"><x-form.input name="name" :label="__('Shop name')" :value="$business->name" required maxlength="255" /></div>
+                    <x-form.input name="gstin" :label="__('GSTIN (optional)')" :value="$business->gstin" data-rule-gstin="true" data-gstin-state="#state_code" maxlength="15" class="uppercase" />
                     <x-form.select name="state_code" :label="__('State')" :options="collect(config('states'))->map(fn ($name, $code) => $code.' · '.$name)->all()" :selected="$business->state_code" />
-                    <x-form.input name="phone" type="tel" :label="__('Phone')" :value="$business->phone" />
+                    <x-form.input name="phone" type="tel" :label="__('Phone')" :value="$business->phone" maxlength="20" />
                     <div class="sm:col-span-2">
                         <label for="address" class="block text-sm font-medium">{{ __('Address') }}</label>
                         <textarea id="address" name="address" rows="3" maxlength="500" class="mt-1.5 block w-full rounded-xl border-0 bg-surface px-3.5 py-2.5 text-sm shadow-sm ring-1 ring-zinc-300 focus:ring-2 focus:ring-accent dark:bg-zinc-900 dark:ring-zinc-700">{{ old('address', $business->address) }}</textarea>
@@ -16,7 +16,7 @@
             <x-card class="p-6">
                 <h3 class="text-sm font-semibold">{{ __('Look') }}</h3>
                 <div class="mt-4 flex flex-wrap items-center gap-4">
-                    <input id="accent_color" name="accent_color" type="color" value="{{ old('accent_color', $business->accent_color) }}" data-accent-picker
+                    <input id="accent_color" name="accent_color" data-rule-hexcolor="true" type="color" value="{{ old('accent_color', $business->accent_color) }}" data-accent-picker
                            class="h-11 w-16 cursor-pointer rounded-lg border-0 bg-transparent p-0" aria-label="{{ __('Brand colour') }}">
                     <div class="flex items-center gap-3 rounded-xl px-4 py-2.5 ring-1 ring-zinc-200 dark:ring-white/10" data-accent-preview style="--accent: {{ $business->accent_color }}">
                         <span class="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-white">{{ __('Button') }}</span>

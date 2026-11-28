@@ -15,6 +15,7 @@
             } catch (e) {}
         </script>
     @endif
+    @include('partials.validation-messages')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full min-h-screen bg-zinc-50 font-sans text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
