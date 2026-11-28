@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Support\BusinessTypes\BusinessTypeRegistry;
 use App\Support\Tenancy\CurrentBusiness;
+use App\View\Composers\AppLayoutComposer;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,5 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Platform admins may do anything, in any shop.
         Gate::before(fn ($user) => $user->is_super_admin ? true : null);
+
+        View::composer('layouts.app', AppLayoutComposer::class);
     }
 }
