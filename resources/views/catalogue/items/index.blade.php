@@ -40,6 +40,7 @@
             <option value="needs_price" @selected(request('status') === 'needs_price')>{{ __('Price needed') }}</option>
             <option value="inactive" @selected(request('status') === 'inactive')>{{ __('Inactive') }}</option>
             <option value="all" @selected(request('status') === 'all')>{{ __('All items') }}</option>
+            @can('items.manage')<option value="deleted" @selected(request('status') === 'deleted')>{{ __('Deleted items') }}</option>@endcan
         </select>
     </form>
 
@@ -64,7 +65,11 @@
                         @foreach ($items as $item)
                             <tr class="hover:bg-zinc-50 dark:hover:bg-white/[0.03]">
                                 <td class="px-5 py-3">
-                                    <a href="{{ route('items.show', $item) }}" class="font-medium hover:text-accent">{{ $item->name }}</a>
+                                    @if ($item->trashed())
+                                        <span class="font-medium text-zinc-500">{{ $item->name }}</span>
+                                    @else
+                                        <a href="{{ route('items.show', $item) }}" class="font-medium hover:text-accent">{{ $item->name }}</a>
+                                    @endif
                                     <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ $item->sku }}@if (! $item->is_active) · {{ __('Inactive') }}@endif</p>
                                 </td>
                                 <td class="hidden px-5 py-3 text-zinc-600 md:table-cell dark:text-zinc-400">{{ $item->category?->name ?? '—' }}</td>
@@ -72,7 +77,11 @@
                                     {{ \App\Support\Quantity::format($item->stock_qty_milli) }} <span class="text-zinc-400">{{ $item->unit->code }}</span>
                                 </td>
                                 <td class="px-5 py-3 text-right tabular-nums">
-                                    @if ($item->needsPrice())
+                                    @if ($item->trashed())
+                                        <form method="POST" action="{{ route('items.restore', $item) }}">@csrf @businessField
+                                            <button class="rounded-lg px-2.5 py-1 text-sm font-medium text-accent hover:bg-accent/10">{{ __('Restore') }}</button>
+                                        </form>
+                                    @elseif ($item->needsPrice())
                                         <span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">{{ __('Price needed') }}</span>
                                     @else
                                         {{ \App\Support\Money::format($item->sale_price_paise) }}

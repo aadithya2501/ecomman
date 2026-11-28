@@ -49,3 +49,10 @@ $(() => {
         $('[data-accent-preview]').css('--accent', this.value);
     });
 });
+
+// Forms with data-confirm ask before submitting (deletes, removals).
+$(() => {
+    $(document).on('submit', 'form[data-confirm]', function (event) {
+        if (!window.confirm($(this).data('confirm'))) event.preventDefault();
+    });
+});
