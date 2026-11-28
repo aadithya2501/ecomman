@@ -6,6 +6,7 @@ use App\Support\BusinessTypes\BusinessType;
 use App\Support\BusinessTypes\BusinessTypeRegistry;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Business extends Model
 {
@@ -33,6 +34,11 @@ class Business extends Model
     public function hasFeature(string $feature): bool
     {
         return in_array($feature, $this->settings['features'] ?? [], true);
+    }
+
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withPivot('is_active')->withTimestamps();
     }
 
     public function type(): BusinessType

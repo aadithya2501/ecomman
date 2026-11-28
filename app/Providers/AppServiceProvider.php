@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Support\BusinessTypes\BusinessTypeRegistry;
+use App\Support\Tenancy\CurrentBusiness;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,6 +12,9 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(BusinessTypeRegistry::class,
             fn ($app) => new BusinessTypeRegistry($app['config']->get('business_types', [])));
+
+        // One instance per request (or queued job), never shared across them.
+        $this->app->scoped(CurrentBusiness::class);
     }
 
     public function boot(): void
