@@ -14,9 +14,9 @@ use Illuminate\Database\Seeder;
 class DemoSeeder extends Seeder
 {
     private const SHOPS = [
-        ['name' => 'Kochi Stationers', 'business_type' => 'stationery', 'accent_color' => '#2563eb'],
-        ['name' => 'Malabar Pipes & Fittings', 'business_type' => 'plumbing', 'accent_color' => '#0f766e'],
-        ['name' => 'Thrissur Electronics', 'business_type' => 'electronics', 'accent_color' => '#c026d3'],
+        ['name' => 'Kochi Stationers', 'business_type' => 'stationery', 'accent_color' => '#2563eb', 'owner' => 'Anil Kumar', 'cashier' => 'Anu Joseph'],
+        ['name' => 'Malabar Pipes & Fittings', 'business_type' => 'plumbing', 'accent_color' => '#0f766e', 'owner' => 'Rahul Menon', 'cashier' => 'Fathima Rasheed'],
+        ['name' => 'Thrissur Electronics', 'business_type' => 'electronics', 'accent_color' => '#c026d3', 'owner' => 'Joseph Thomas', 'cashier' => 'Vishnu Nair'],
     ];
 
     public function run(OnboardShop $onboard, AddStaffMember $addStaff): void
@@ -31,14 +31,14 @@ class DemoSeeder extends Seeder
         $admin->forceFill(['is_super_admin' => true])->save();
 
         foreach (self::SHOPS as $shop) {
-            $business = $onboard->handle($shop, [
-                'name' => 'Owner, '.$shop['name'],
+            $business = $onboard->handle(array_intersect_key($shop, array_flip(['name', 'business_type', 'accent_color'])), [
+                'name' => $shop['owner'],
                 'email' => 'owner@'.\Illuminate\Support\Str::slug($shop['name']).'.test',
                 'password' => 'password',
             ]);
 
             $addStaff->handle($business, [
-                'name' => 'Cashier, '.$shop['name'],
+                'name' => $shop['cashier'],
                 'email' => "cashier@{$business->slug}.test",
                 'password' => 'password',
                 'role' => 'cashier',
