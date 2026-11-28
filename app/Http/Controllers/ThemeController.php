@@ -11,10 +11,11 @@ final class ThemeController extends Controller
     public function update(Request $request): Response
     {
         $data = $request->validate([
-            'theme' => ['required', Rule::in(['light', 'dark', 'system'])],
+            'theme' => ['required_without:palette', Rule::in(['light', 'dark', 'system'])],
+            'palette' => ['required_without:theme', Rule::in(array_keys(config('palettes')))],
         ]);
 
-        $request->user()->update(['theme' => $data['theme']]);
+        $request->user()->update($data);
 
         return response()->noContent();
     }

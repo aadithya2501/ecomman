@@ -26,6 +26,7 @@ final class AppLayoutComposer
         $view->with([
             'currentBusiness' => $business,
             'theme' => in_array($user?->theme, ['light', 'dark', 'system'], true) ? $user->theme : 'system',
+            'palette' => array_key_exists((string) $user?->palette, config('palettes')) ? $user->palette : 'classic',
             'navItems' => $nav,
             'roleLabel' => $roleKey ? __(config("kada_permissions.labels.{$roleKey}")) : null,
             'viewingAsAdmin' => $business && $user?->is_super_admin

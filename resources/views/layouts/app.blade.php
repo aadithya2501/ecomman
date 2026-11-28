@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="{{ $theme === 'dark' ? 'dark' : '' }}" data-theme="{{ $theme }}" style="--accent: {{ $currentBusiness?->accent_color ?? '#4f46e5' }}">
+<html lang="en" class="{{ $theme === 'dark' ? 'dark' : '' }}" data-theme="{{ $theme }}" data-palette="{{ $palette }}" style="--accent: {{ $currentBusiness?->accent_color ?? '#4f46e5' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,7 +21,7 @@
     {{-- Mobile slide-over --}}
     <div id="mobile-sidebar" class="relative z-50 lg:hidden" hidden>
         <div class="fixed inset-0 bg-zinc-950/50 backdrop-blur-sm" data-sidebar-close></div>
-        <div class="fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-white shadow-xl dark:bg-zinc-900">
+        <div class="fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-surface shadow-xl dark:bg-zinc-900">
             <button type="button" class="absolute right-3 top-4 rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800" data-sidebar-close aria-label="{{ __('Close menu') }}">
                 <x-heroicon-o-x-mark class="size-5" />
             </button>
@@ -30,7 +30,7 @@
     </div>
 
     {{-- Desktop sidebar --}}
-    <aside class="fixed inset-y-0 left-0 z-30 hidden w-[260px] flex-col border-r border-zinc-200/80 bg-white lg:flex dark:border-white/10 dark:bg-zinc-900">
+    <aside class="fixed inset-y-0 left-0 z-30 hidden w-[260px] flex-col border-r border-zinc-200/80 bg-surface lg:flex dark:border-white/10 dark:bg-zinc-900">
         @include('partials.sidebar')
     </aside>
 

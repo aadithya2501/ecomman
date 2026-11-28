@@ -19,7 +19,7 @@
                     <x-form.input name="phone" type="tel" :label="__('Phone')" :value="$business->phone" />
                     <div class="sm:col-span-2">
                         <label for="address" class="block text-sm font-medium">{{ __('Address') }}</label>
-                        <textarea id="address" name="address" rows="3" maxlength="500" class="mt-1.5 block w-full rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm shadow-sm ring-1 ring-zinc-300 focus:ring-2 focus:ring-accent dark:bg-zinc-900 dark:ring-zinc-700">{{ old('address', $business->address) }}</textarea>
+                        <textarea id="address" name="address" rows="3" maxlength="500" class="mt-1.5 block w-full rounded-xl border-0 bg-surface px-3.5 py-2.5 text-sm shadow-sm ring-1 ring-zinc-300 focus:ring-2 focus:ring-accent dark:bg-zinc-900 dark:ring-zinc-700">{{ old('address', $business->address) }}</textarea>
                         @error('address')<p class="mt-1.5 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
                     </div>
                 </div>

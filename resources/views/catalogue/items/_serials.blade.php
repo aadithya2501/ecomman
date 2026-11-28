@@ -8,7 +8,7 @@
     @else
         <ul class="grid gap-px bg-zinc-100 sm:grid-cols-2 lg:grid-cols-3 dark:bg-white/5">
             @foreach ($serials as $serial)
-                <li class="flex items-center justify-between bg-white px-5 py-2.5 dark:bg-zinc-900">
+                <li class="flex items-center justify-between bg-surface px-5 py-2.5 dark:bg-zinc-900">
                     <span class="font-mono text-sm">{{ $serial->serial }}</span>
                     <span @class(['rounded-full px-2 py-0.5 text-xs font-medium',
                         'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300' => $serial->status === 'in_stock',

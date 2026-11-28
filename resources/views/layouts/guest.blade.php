@@ -12,7 +12,7 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full bg-white font-sans text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
+<body class="h-full bg-surface font-sans text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
     <div class="flex min-h-full">
         <aside class="relative hidden w-1/2 overflow-hidden bg-accent lg:flex lg:flex-col lg:justify-between lg:p-12">
             <div class="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/30"></div>

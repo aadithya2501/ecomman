@@ -25,17 +25,17 @@
             <x-heroicon-m-magnifying-glass class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
             <span class="sr-only">{{ __('Search items') }}</span>
             <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Search by name, SKU or barcode') }}"
-                   class="block w-full rounded-xl border-0 bg-white py-2.5 pl-9 pr-3 text-sm shadow-sm ring-1 ring-zinc-200 placeholder:text-zinc-400 focus:ring-2 focus:ring-accent dark:bg-zinc-900 dark:ring-white/10">
+                   class="block w-full rounded-xl border-0 bg-surface py-2.5 pl-9 pr-3 text-sm shadow-sm ring-1 ring-zinc-200 placeholder:text-zinc-400 focus:ring-2 focus:ring-accent dark:bg-zinc-900 dark:ring-white/10">
         </label>
         <select name="category_id" aria-label="{{ __('Category') }}" onchange="this.form.submit()"
-                class="rounded-xl border-0 bg-white py-2.5 pl-3 pr-8 text-sm shadow-sm ring-1 ring-zinc-200 focus:ring-2 focus:ring-accent dark:bg-zinc-900 dark:ring-white/10">
+                class="rounded-xl border-0 bg-surface py-2.5 pl-3 pr-8 text-sm shadow-sm ring-1 ring-zinc-200 focus:ring-2 focus:ring-accent dark:bg-zinc-900 dark:ring-white/10">
             <option value="">{{ __('All categories') }}</option>
             @foreach ($categories as $category)
                 <option value="{{ $category->id }}" @selected((string) request('category_id') === (string) $category->id)>{{ $category->name }}</option>
             @endforeach
         </select>
         <select name="status" aria-label="{{ __('Status') }}" onchange="this.form.submit()"
-                class="rounded-xl border-0 bg-white py-2.5 pl-3 pr-8 text-sm shadow-sm ring-1 ring-zinc-200 focus:ring-2 focus:ring-accent dark:bg-zinc-900 dark:ring-white/10">
+                class="rounded-xl border-0 bg-surface py-2.5 pl-3 pr-8 text-sm shadow-sm ring-1 ring-zinc-200 focus:ring-2 focus:ring-accent dark:bg-zinc-900 dark:ring-white/10">
             <option value="">{{ __('Active') }}</option>
             <option value="needs_price" @selected(request('status') === 'needs_price')>{{ __('Price needed') }}</option>
             <option value="inactive" @selected(request('status') === 'inactive')>{{ __('Inactive') }}</option>

@@ -3,9 +3,9 @@
     <label for="quantity" class="block text-sm font-medium">{{ __('Quantity') }}</label>
     <div class="mt-1.5 flex gap-2">
         <input id="quantity" name="quantity" value="{{ old('quantity') }}" inputmode="decimal" required autofocus
-               class="block w-full rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm shadow-sm ring-1 ring-zinc-300 focus:ring-2 focus:ring-accent dark:bg-zinc-900 dark:ring-zinc-700">
+               class="block w-full rounded-xl border-0 bg-surface px-3.5 py-2.5 text-sm shadow-sm ring-1 ring-zinc-300 focus:ring-2 focus:ring-accent dark:bg-zinc-900 dark:ring-zinc-700">
         @if ($hasAlt)
-            <select name="unit" aria-label="{{ __('Unit') }}" class="rounded-xl border-0 bg-white py-2.5 pl-3 pr-8 text-sm shadow-sm ring-1 ring-zinc-300 focus:ring-2 focus:ring-accent dark:bg-zinc-900 dark:ring-zinc-700">
+            <select name="unit" aria-label="{{ __('Unit') }}" class="rounded-xl border-0 bg-surface py-2.5 pl-3 pr-8 text-sm shadow-sm ring-1 ring-zinc-300 focus:ring-2 focus:ring-accent dark:bg-zinc-900 dark:ring-zinc-700">
                 <option value="base" @selected(old('unit') !== 'alt')>{{ $item->unit->code }}</option>
                 <option value="alt" @selected(old('unit') === 'alt')>{{ $item->altUnit->code }}</option>
             </select>
