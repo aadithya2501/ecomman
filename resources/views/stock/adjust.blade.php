@@ -19,7 +19,21 @@
                     </div>
                 </fieldset>
                 @include('stock._quantity')
-                @stack('adjust-fields')
+                @if ($item->track_serials)
+                    <div data-adjust-serials="add">@include('stock._serial-inputs')</div>
+                    <fieldset data-adjust-serials="remove">
+                        <legend class="text-sm font-medium">{{ __('Which serial numbers are leaving stock?') }}</legend>
+                        <div class="mt-2 grid max-h-64 gap-1.5 overflow-y-auto sm:grid-cols-2">
+                            @forelse ($inStockSerials as $serial)
+                                <label class="flex items-center gap-2 rounded-lg px-2 py-1.5 font-mono text-sm ring-1 ring-zinc-200 dark:ring-white/10">
+                                    <input type="checkbox" name="serials[]" value="{{ $serial }}" @checked(in_array($serial, old('serials', []), true)) class="size-4 rounded accent-accent">{{ $serial }}
+                                </label>
+                            @empty
+                                <p class="text-sm text-zinc-500">{{ __('No serial numbers in stock.') }}</p>
+                            @endforelse
+                        </div>
+                    </fieldset>
+                @endif
                 <x-form.select name="reason" :label="__('Reason')" :placeholder="__('Pick a reason')"
                     :options="collect(\App\Enums\AdjustmentReason::cases())->mapWithKeys(fn ($r) => [$r->value => $r->label()])->all()" />
                 <x-form.input name="note" :label="__('Note (optional)')" maxlength="255" />

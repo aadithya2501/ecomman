@@ -3,6 +3,7 @@ import { initThemeToggle } from './modules/theme';
 import { initDropdowns } from './modules/dropdown';
 import { initSidebar } from './modules/sidebar';
 import { initTableSearch } from './modules/table-search';
+import { initSerialInputs } from './modules/serial-inputs';
 
 window.$ = window.jQuery = $;
 
@@ -23,4 +24,21 @@ $(() => {
     initDropdowns();
     initSidebar();
     initTableSearch();
+    initSerialInputs();
+});
+
+// Adjust form: show new-serial boxes when adding, the in-stock picker when removing.
+$(() => {
+    const $direction = $('input[name="direction"]');
+    if (!$('[data-adjust-serials]').length) return;
+    const sync = () => {
+        const dir = $direction.filter(':checked').val();
+        $('[data-adjust-serials]').each(function () {
+            const active = $(this).data('adjust-serials') === dir;
+            $(this).prop('hidden', !active).find('input').prop('disabled', !active);
+        });
+    };
+    $direction.on('change', sync);
+    $('#quantity').on('input', sync);
+    sync();
 });

@@ -63,6 +63,7 @@ final class ItemController extends Controller
             'item' => $item->load(['unit', 'altUnit', 'category']),
             'business' => $this->current->require(),
             'movements' => $item->movements()->with('user')->latest('id')->paginate(25),
+            'serials' => $item->track_serials ? $item->serials()->orderByRaw("status = 'in_stock' desc")->latest('id')->limit(200)->get() : collect(),
         ]);
     }
 

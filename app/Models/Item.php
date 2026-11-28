@@ -61,6 +61,11 @@ class Item extends Model
         return $this->hasMany(StockMovement::class);
     }
 
+    public function serials(): HasMany
+    {
+        return $this->hasMany(ItemSerial::class);
+    }
+
     public function needsPrice(): bool
     {
         return $this->sale_price_paise === null;

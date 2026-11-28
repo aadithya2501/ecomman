@@ -9,7 +9,9 @@
             <form method="POST" action="{{ route('stock.in.store', $item) }}" class="space-y-5">
                 @csrf @businessField
                 @include('stock._quantity')
-                @stack('stock-in-fields')
+                @if ($item->track_serials)
+                    @include('stock._serial-inputs')
+                @endif
                 <x-form.input name="note" :label="__('Note (optional)')" :placeholder="__('e.g. Delivery from supplier')" maxlength="255" />
                 <div class="flex justify-end gap-3">
                     <x-button :href="route('items.show', $item)" variant="secondary">{{ __('Cancel') }}</x-button>

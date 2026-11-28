@@ -61,6 +61,9 @@
     </div>
 
     @can('stock.view')
+        @if ($item->track_serials)
+            @include('catalogue.items._serials')
+        @endif
         @include('catalogue.items._movements')
     @endcan
 @endsection

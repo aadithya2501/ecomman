@@ -44,6 +44,7 @@ final class SaveItemRequest extends FormRequest
             'cost_price' => ['nullable', new MoneyRule],
             'reorder_level' => ['nullable', 'string', 'max:20'],
             'opening_stock' => ['nullable', 'string', 'max:20'],
+            'serials' => ['nullable', 'array', 'max:1000'],
             'track_serials' => ['nullable', 'boolean'],
             'warranty_months' => ['nullable', 'integer', 'min:0', 'max:120'],
             'is_active' => ['nullable', 'boolean'],

@@ -73,10 +73,11 @@
             @endif
             @if (! $item->exists && $business->hasFeature('serial_numbers'))
                 <label class="flex items-start gap-3 rounded-xl p-3.5 ring-1 ring-zinc-200 sm:col-span-2 dark:ring-white/10">
-                    <input type="checkbox" name="track_serials" value="1" @checked(old('track_serials')) class="mt-0.5 size-4 rounded border-zinc-300 text-accent accent-accent">
+                    <input type="checkbox" id="track_serials" name="track_serials" value="1" @checked(old('track_serials')) class="mt-0.5 size-4 rounded border-zinc-300 text-accent accent-accent">
                     <span><span class="block text-sm font-medium">{{ __('Track serial numbers') }}</span>
                         <span class="block text-xs text-zinc-500 dark:text-zinc-400">{{ __('Each unit gets its own serial or IMEI number. This cannot be changed later.') }}</span></span>
                 </label>
+                <div class="sm:col-span-2">@include('stock._serial-inputs', ['quantityInput' => '#opening_stock', 'enabledBy' => '#track_serials'])</div>
             @endif
         </div>
     </x-card>

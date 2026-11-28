@@ -1,4 +1,4 @@
-@php($hasAlt = $item->altUnit && $item->alt_unit_factor_milli)
+@php($hasAlt = $item->altUnit && $item->alt_unit_factor_milli && ! $item->track_serials)
 <div>
     <label for="quantity" class="block text-sm font-medium">{{ __('Quantity') }}</label>
     <div class="mt-1.5 flex gap-2">
