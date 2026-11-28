@@ -43,14 +43,11 @@ it('shows the active owner, not a removed one, in the platform shop list', funct
         ->get('/platform/businesses')->assertSee('zzz-active@x.in')->assertDontSee('aaa-removed@x.in');
 });
 
-it('gives each inline unit and category field its own id and field wrapper', function () {   // I4
+it('edits units and categories in pop-ups, one form per row', function () {   // replaces the inline-row test (inline rows became pop-ups)
     actingInBusiness('owner');
     $a = Unit::create(['name' => 'Roll', 'code' => 'roll']);
-    $b = Unit::create(['name' => 'Coil', 'code' => 'coil']);
     $cat = Category::create(['name' => 'Pipes']);
 
-    expect($this->get('/units')->getContent())
-        ->toContain('id="unit-'.$a->id.'-name"')->toContain('id="unit-'.$b->id.'-code"')
-        ->toMatch('/<div data-field[^>]*>\s*<input name="name" value="Roll"/');
-    expect($this->get('/categories')->getContent())->toContain('id="category-'.$cat->id.'-name"');
+    $this->get('/units')->assertSee('href="'.route('units.edit', $a).'" data-modal', false);
+    $this->get('/categories')->assertSee('href="'.route('categories.edit', $cat).'" data-modal', false);
 });

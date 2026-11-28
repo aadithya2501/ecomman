@@ -17,5 +17,21 @@
     'hexcolor' => __('Pick a colour like #4f46e5.'),
     'unitcode' => __('Use a short code of letters and numbers, like pcs or m.'),
     'sku' => __('Use letters, numbers, dashes and underscores only.'),
+    // Tables, pop-ups and toasts
+    'dtInfo' => __('_START_–_END_ of _TOTAL_'),
+    'dtInfoEmpty' => __('Nothing to show'),
+    'dtInfoFiltered' => __('(from _MAX_)'),
+    'dtZeroRecords' => __('No matches.'),
+    'dtEmptyTable' => __('Nothing here yet.'),
+    'dtProcessing' => __('Loading…'),
+    'dtFirst' => __('First'),
+    'dtPrevious' => __('Previous'),
+    'dtNext' => __('Next'),
+    'dtLast' => __('Last'),
+    'confirmTitle' => __('Are you sure?'),
+    'confirmYes' => __('Yes, continue'),
+    'cancel' => __('Cancel'),
+    'errorGeneric' => __('Something went wrong. Please try again.'),
+    'fixErrors' => __('Please fix the highlighted fields.'),
 ])
 <script type="application/json" id="validation-messages">{!! json_encode($validationMessages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>

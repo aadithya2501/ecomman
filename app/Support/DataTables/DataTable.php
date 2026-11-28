@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Support\DataTables;
+
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Server side of a jQuery DataTable: search, sort and paging done in SQL on a
+ * query the caller has already limited (shop scope, filters). Columns are
+ * declared here, in display order; the browser only sends column indexes, so
+ * nothing outside this list can be sorted or searched.
+ *
+ * $columns: key => ['render' => fn ($row): string (escaped HTML), 'sort' => sql column or null, 'search' => bool]
+ */
+final class DataTable
+{
+    public const PAGE = 50;
+
+    public const MAX_PAGE = 100;
+
+    /** @param  array<string, array{render: Closure, sort?: ?string, search?: bool}>  $columns */
+    public function __construct(private Builder $query, private array $columns, private array $searchColumns = []) {}
+
+    /** @param  array<string, array{render: Closure, sort?: ?string}>  $columns  @param list<string> $searchColumns SQL columns matched by the search box */
+    public static function of(Builder $query, array $columns, array $searchColumns = []): self
+    {
+        return new self($query, $columns, $searchColumns);
+    }
+
+    public function respond(Request $request): JsonResponse
+    {
+        return response()->json(['draw' => (int) $request->input('draw'), ...$this->page($request)]);
+    }
+
+    /** @return array{recordsTotal: int, recordsFiltered: int, data: list<array<string, string>>} */
+    public function page(Request $request): array
+    {
+        $query = clone $this->query;
+        $total = (clone $query)->toBase()->getCountForPagination();
+
+        $search = trim((string) (is_array($request->input('search')) ? ($request->input('search')['value'] ?? '') : ''));
+        if ($search !== '' && $this->searchColumns !== []) {
+            $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search).'%';
+            $query->where(function (Builder $w) use ($like) {
+                foreach ($this->searchColumns as $column) {
+                    $w->orWhereRaw("{$column} LIKE ? ESCAPE '!'", [$like]);
+                }
+            });
+        }
+        $filtered = (clone $query)->toBase()->getCountForPagination();
+
+        $this->applyOrder($query, $request);
+
+        $start = max(0, (int) filter_var($request->input('start'), FILTER_VALIDATE_INT, ['options' => ['default' => 0]]));
+        $length = (int) filter_var($request->input('length'), FILTER_VALIDATE_INT, ['options' => ['default' => self::PAGE]]);
+        $length = $length < 1 ? self::PAGE : min($length, self::MAX_PAGE);
+
+        $rows = $query->skip($start)->take($length)->get()->map(fn ($row) => array_map(
+            fn (array $column) => (string) ($column['render'])($row),
+            $this->columns,
+        ));
+
+        return ['recordsTotal' => $total, 'recordsFiltered' => $filtered, 'data' => $rows->values()->all()];
+    }
+
+    private function applyOrder(Builder $query, Request $request): void
+    {
+        $keys = array_keys($this->columns);
+        $orders = array_slice(is_array($request->input('order')) ? $request->input('order') : [], 0, 2);
+        $applied = false;
+
+        foreach ($orders as $order) {
+            $index = filter_var($order['column'] ?? null, FILTER_VALIDATE_INT);
+            $key = $index === false ? null : ($keys[$index] ?? null);
+            $sql = $key ? ($this->columns[$key]['sort'] ?? null) : null;
+            if ($sql === null) {
+                continue;
+            }
+            if (! $applied) {
+                $query->reorder();
+                $applied = true;
+            }
+            $query->orderBy($sql, strtolower((string) ($order['dir'] ?? '')) === 'desc' ? 'desc' : 'asc');
+        }
+
+        // A stable final order so paging never repeats or skips a row.
+        $query->orderBy($query->getModel()->getQualifiedKeyName());
+    }
+
+    /** Column titles/flags for the browser (data-columns). */
+    public function columnsForBrowser(array $titles): array
+    {
+        return collect(array_keys($this->columns))->map(fn (string $key) => [
+            'data' => $key,
+            'title' => $titles[$key] ?? '',
+            'orderable' => ($this->columns[$key]['sort'] ?? null) !== null,
+            'className' => $this->columns[$key]['class'] ?? '',
+        ])->all();
+    }
+}
