@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Catalogue\CategoryController;
 use App\Http\Controllers\Catalogue\ItemController;
+use App\Http\Controllers\Catalogue\ItemImportController;
 use App\Http\Controllers\Catalogue\UnitController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Platform\BusinessController as PlatformBusinessController;
@@ -34,6 +35,12 @@ Route::middleware(['auth', 'business'])->group(function () {
         Route::post('/staff', 'store')->name('staff.store');
         Route::get('/staff/{staff}/edit', 'edit')->whereNumber('staff')->name('staff.edit');
         Route::put('/staff/{staff}', 'update')->whereNumber('staff')->name('staff.update');
+    });
+
+    Route::middleware(['can:items.manage', 'can:prices.edit'])->controller(ItemImportController::class)->group(function () {
+        Route::get('/items/import', 'create')->name('items.import.create');
+        Route::post('/items/import', 'store')->name('items.import.store');
+        Route::get('/items/import/template.csv', 'template')->name('items.import.template');
     });
 
     Route::middleware('can:items.manage')->group(function () {
