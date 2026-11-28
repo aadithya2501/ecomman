@@ -36,6 +36,8 @@ Route::middleware(['auth', 'business'])->group(function () {
         Route::post('/staff', 'store')->name('staff.store');
         Route::get('/staff/{staff}/edit', 'edit')->whereNumber('staff')->name('staff.edit');
         Route::put('/staff/{staff}', 'update')->whereNumber('staff')->name('staff.update');
+        Route::delete('/staff/{staff}', 'destroy')->whereNumber('staff')->name('staff.destroy');
+        Route::post('/staff/{staff}/restore', 'restore')->whereNumber('staff')->name('staff.restore');
     });
 
     Route::middleware(['can:items.manage', 'can:prices.edit'])->controller(ItemImportController::class)->group(function () {
@@ -77,4 +79,8 @@ Route::middleware(['auth', 'super_admin'])->prefix('platform')->name('platform.'
         Route::get('/businesses/create', 'create')->name('businesses.create');
         Route::post('/businesses', 'store')->name('businesses.store');
         Route::post('/businesses/{business}/enter', 'enter')->name('businesses.enter');
+        Route::get('/businesses/{business}/edit', 'edit')->name('businesses.edit');
+        Route::put('/businesses/{business}', 'update')->name('businesses.update');
+        Route::delete('/businesses/{business}', 'destroy')->name('businesses.destroy');
+        Route::post('/businesses/{business}/restore', 'restore')->withTrashed()->name('businesses.restore');
     });

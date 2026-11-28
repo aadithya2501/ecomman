@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Businesses\UpdateBusinessDetails;
 use App\Http\Requests\UpdateSettingsRequest;
 use App\Support\Tenancy\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
@@ -19,15 +20,7 @@ final class SettingsController extends Controller
         $business = $current->require();
         $data = $request->validated();
 
-        $business->update([
-            'name' => $data['name'],
-            'gstin' => $data['gstin'] ?? null,
-            'state_code' => $data['state_code'],
-            'phone' => $data['phone'] ?? null,
-            'address' => $data['address'] ?? null,
-            'accent_color' => $data['accent_color'],
-            'settings' => [...($business->settings ?? []), 'features' => array_values(array_unique($data['features'] ?? []))],
-        ]);
+        app(UpdateBusinessDetails::class)->handle($business, $data);
 
         return redirect()->route('settings.edit')->with('status', __('Settings saved.'));
     }

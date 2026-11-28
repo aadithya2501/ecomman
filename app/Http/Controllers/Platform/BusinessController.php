@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Platform;
 
 use App\Actions\Businesses\OnboardShop;
+use App\Actions\Businesses\UpdateBusinessDetails;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdateSettingsRequest;
 use App\Models\Business;
 use App\Models\User;
 use App\Support\BusinessTypes\BusinessTypeRegistry;
@@ -25,7 +27,8 @@ final class BusinessController extends Controller
 
         return view('platform.businesses.index', [
             'businesses' => $businesses,
-            'ownerEmails' => $ownerIds->map(fn ($id) => $id ? $owners[$id]?->email : null),
+            'ownerEmails' => $ownerIds->map(fn ($id) => $id ? $owners->get($id)?->email : null),
+            'deleted' => Business::onlyTrashed()->latest('deleted_at')->get(),
         ]);
     }
 
@@ -56,6 +59,34 @@ final class BusinessController extends Controller
 
         return redirect()->route('platform.businesses.index')
             ->with('status', __(':name is ready. The owner can sign in now.', ['name' => $business->name]));
+    }
+
+    public function edit(Business $business): View
+    {
+        return view('platform.businesses.edit', ['business' => $business]);
+    }
+
+    public function update(UpdateSettingsRequest $request, Business $business): RedirectResponse
+    {
+        $data = $request->validated();
+        app(UpdateBusinessDetails::class)->handle($business, $data);
+
+        return redirect()->route('platform.businesses.index')->with('status', __(':name was saved.', ['name' => $business->name]));
+    }
+
+    public function destroy(Business $business): RedirectResponse
+    {
+        $business->delete();
+
+        return redirect()->route('platform.businesses.index')
+            ->with('status', __(':name was deleted. Its staff can no longer sign in to it. You can restore it below.', ['name' => $business->name]));
+    }
+
+    public function restore(Business $business): RedirectResponse
+    {
+        $business->restore();
+
+        return redirect()->route('platform.businesses.index')->with('status', __(':name was restored.', ['name' => $business->name]));
     }
 
     public function enter(Request $request, Business $business): RedirectResponse

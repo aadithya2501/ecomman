@@ -54,9 +54,23 @@ class Business extends Model
         return in_array($feature, $this->settings['features'] ?? [], true);
     }
 
+    /** Current staff (on or off). People removed from the shop are excluded. */
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class)->using(BusinessUser::class)->withPivot('is_active')->withTimestamps();
+        return $this->allMembers()->wherePivotNull('removed_at');
+    }
+
+    /** People removed from the shop, who can be restored. */
+    public function removedUsers(): BelongsToMany
+    {
+        return $this->allMembers()->wherePivotNotNull('removed_at');
+    }
+
+    /** Every membership row, removed or not. For adding, removing and restoring people. */
+    public function allMembers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->using(BusinessUser::class)
+            ->withPivot('is_active', 'removed_at')->withTimestamps();
     }
 
     public function type(): BusinessType

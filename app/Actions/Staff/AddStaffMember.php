@@ -30,6 +30,14 @@ final class AddStaffMember
                 throw ValidationException::withMessages(['email' => __('This person is already on your staff.')]);
             }
 
+            // Someone removed earlier comes back with the role chosen now.
+            if ($user && $business->removedUsers()->whereKey($user->id)->exists()) {
+                $business->allMembers()->updateExistingPivot($user->id, ['removed_at' => null, 'is_active' => true]);
+                $user->assignRoleIn($business, $data['role']);
+
+                return $user;
+            }
+
             if ($user === null) {
                 if (blank($data['password'] ?? null)) {
                     throw ValidationException::withMessages(['password' => __('Set a password for this new account.')]);
