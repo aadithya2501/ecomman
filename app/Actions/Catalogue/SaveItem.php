@@ -128,7 +128,8 @@ final class SaveItem
     private function nextSku(): string
     {
         // Automatic SKUs are zero-padded, so the longest then highest one is the latest.
-        $latest = Item::where('sku', 'like', 'ITM-%')
+        // Deleted items keep their SKU, so they count too.
+        $latest = Item::withTrashed()->where('sku', 'like', 'ITM-%')
             ->orderByRaw('LENGTH(sku) DESC')->orderByDesc('sku')
             ->value('sku');
 

@@ -31,6 +31,10 @@ class DemoSeeder extends Seeder
         $admin->forceFill(['is_super_admin' => true])->save();
 
         foreach (self::SHOPS as $shop) {
+            if (\App\Models\Business::withTrashed()->where('slug', \Illuminate\Support\Str::slug($shop['name']))->exists()) {
+                continue;   // already seeded: running setup again must not duplicate demo shops
+            }
+
             $business = $onboard->handle(array_intersect_key($shop, array_flip(['name', 'business_type', 'accent_color'])), [
                 'name' => $shop['owner'],
                 'email' => 'owner@'.\Illuminate\Support\Str::slug($shop['name']).'.test',

@@ -31,6 +31,7 @@ function translationKeysInSource(): array
         array_values(config('kada_permissions.labels')),
         array_values(config('kada_permissions.descriptions')),
         array_column(config('business_types'), 'label'),
+        array_column(config('palettes'), 'label'),
     );
 
     return array_values(array_unique(array_merge($keys, $fromConfig)));

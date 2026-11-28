@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Staff\AddStaffMember;
+use App\Actions\Staff\RemoveStaffMember;
 use App\Actions\Staff\UpdateStaffMember;
 use App\Http\Requests\StoreStaffRequest;
 use App\Http\Requests\UpdateStaffRequest;
@@ -21,6 +22,7 @@ final class StaffController extends Controller
     {
         return view('staff.index', [
             'staff' => $this->business()->users()->orderBy('name')->get(),
+            'removed' => $this->business()->removedUsers()->orderBy('name')->get(),
             'roles' => ShopRoles::forBusiness($this->business()),
         ]);
     }
@@ -54,6 +56,22 @@ final class StaffController extends Controller
         $update->handle($this->business(), $member, $request->validated('role'), $request->boolean('is_active'));
 
         return redirect()->route('staff.index')->with('status', __(':name was updated.', ['name' => $member->name]));
+    }
+
+    public function destroy(int $staff, RemoveStaffMember $remove): RedirectResponse
+    {
+        $member = $this->member($staff);
+        $remove->handle($this->business(), $member);
+
+        return redirect()->route('staff.index')->with('status', __(':name was removed from this shop.', ['name' => $member->name]));
+    }
+
+    public function restore(int $staff, RemoveStaffMember $remove): RedirectResponse
+    {
+        $member = $this->business()->removedUsers()->findOrFail($staff);
+        $remove->restore($this->business(), $member);
+
+        return redirect()->route('staff.index')->with('status', __(':name is back on your staff.', ['name' => $member->name]));
     }
 
     private function business(): Business

@@ -43,4 +43,18 @@
             @endforeach
         </ul>
     </x-card>
+
+    @if ($removed->isNotEmpty())
+        <h3 class="mt-8 text-sm font-semibold text-zinc-500">{{ __('Removed') }}</h3>
+        <x-card class="mt-2 divide-y divide-zinc-100 dark:divide-white/5">
+            @foreach ($removed as $gone)
+                <div class="flex items-center justify-between gap-4 px-5 py-3 text-sm">
+                    <span class="min-w-0 truncate text-zinc-500">{{ $gone->name }} · {{ $gone->email }}</span>
+                    <form method="POST" action="{{ route('staff.restore', $gone->id) }}">@csrf @businessField
+                        <button class="rounded-lg px-2.5 py-1 font-medium text-accent hover:bg-accent/10">{{ __('Restore') }}</button>
+                    </form>
+                </div>
+            @endforeach
+        </x-card>
+    @endif
 @endsection

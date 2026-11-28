@@ -12,6 +12,74 @@
 @theme {
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
     --color-accent: var(--accent, #4f46e5);
+    --color-surface: var(--surface, #ffffff);
+}
+
+/*
+ * Colour palettes. Every grey in the app is a Tailwind "zinc" class, so a
+ * palette re-points the zinc scale (and the card/input surface) and the whole
+ * interface follows, in light and dark. Classic is Tailwind's own zinc.
+ */
+html[data-palette='slate'] {
+    --color-zinc-50: oklch(98.4% 0.003 247.858);
+    --color-zinc-100: oklch(96.8% 0.007 247.896);
+    --color-zinc-200: oklch(92.9% 0.013 255.508);
+    --color-zinc-300: oklch(86.9% 0.022 252.894);
+    --color-zinc-400: oklch(70.4% 0.04 256.788);
+    --color-zinc-500: oklch(55.4% 0.046 257.417);
+    --color-zinc-600: oklch(44.6% 0.043 257.281);
+    --color-zinc-700: oklch(37.2% 0.044 257.287);
+    --color-zinc-800: oklch(27.9% 0.041 260.031);
+    --color-zinc-900: oklch(20.8% 0.042 265.755);
+    --color-zinc-950: oklch(12.9% 0.042 264.695);
+}
+
+html[data-palette='sand'] {
+    --surface: oklch(99.3% 0.008 85);
+    --color-zinc-50: oklch(97.3% 0.01 80);
+    --color-zinc-100: oklch(95% 0.012 78);
+    --color-zinc-200: oklch(91% 0.016 75);
+    --color-zinc-300: oklch(85.5% 0.02 72);
+    --color-zinc-400: oklch(70% 0.028 68);
+    --color-zinc-500: oklch(55% 0.03 65);
+    --color-zinc-600: oklch(44.5% 0.026 62);
+    --color-zinc-700: oklch(37.5% 0.022 60);
+    --color-zinc-800: oklch(27.5% 0.016 58);
+    --color-zinc-900: oklch(22% 0.012 56);
+    --color-zinc-950: oklch(15.5% 0.01 54);
+}
+
+html[data-palette='ocean'] {
+    --surface: oklch(99.4% 0.004 235);
+    --color-zinc-50: oklch(97.6% 0.008 235);
+    --color-zinc-100: oklch(95.6% 0.013 235);
+    --color-zinc-200: oklch(91.6% 0.022 235);
+    --color-zinc-300: oklch(85.6% 0.033 235);
+    --color-zinc-400: oklch(69.5% 0.055 236);
+    --color-zinc-500: oklch(54.5% 0.062 237);
+    --color-zinc-600: oklch(44% 0.058 238);
+    --color-zinc-700: oklch(36.5% 0.056 239);
+    --color-zinc-800: oklch(27.5% 0.05 240);
+    --color-zinc-900: oklch(21% 0.046 242);
+    --color-zinc-950: oklch(14% 0.04 244);
+}
+
+/* High contrast: stronger text and borders in light; brighter text on deeper black in dark. */
+html[data-palette='contrast'] {
+    --color-zinc-200: oklch(70.5% 0.015 286.067);
+    --color-zinc-300: oklch(55.2% 0.016 285.938);
+    --color-zinc-400: oklch(37% 0.013 285.805);
+    --color-zinc-500: oklch(27.4% 0.006 286.033);
+    --color-zinc-600: oklch(21% 0.006 285.885);
+}
+
+html.dark[data-palette='contrast'] {
+    --color-zinc-200: oklch(96.7% 0.001 286.375);
+    --color-zinc-300: oklch(96.7% 0.001 286.375);
+    --color-zinc-400: oklch(92% 0.004 286.32);
+    --color-zinc-500: oklch(87.1% 0.006 286.286);
+    --color-zinc-900: oklch(14.1% 0.005 285.823);
+    --color-zinc-950: oklch(0% 0 0);
 }
 
 @layer base {
@@ -25,9 +93,3 @@
     }
 }
 
-/* Theme toggle shows the icon for the active mode only. */
-html[data-theme='light'] [data-theme-icon]:not([data-theme-icon='light']),
-html[data-theme='dark'] [data-theme-icon]:not([data-theme-icon='dark']),
-html[data-theme='system'] [data-theme-icon]:not([data-theme-icon='system']) {
-    display: none;
-}

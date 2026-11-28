@@ -13,6 +13,6 @@ class BusinessUser extends Pivot
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'removed_at' => 'datetime'];
     }
 }

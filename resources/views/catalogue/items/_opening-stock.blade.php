@@ -1,1 +1,1 @@
-<x-form.input name="opening_stock" :label="__('Opening stock')" inputmode="decimal" :hint="__('How many you have right now, in the unit it is sold in.')" />
+<x-form.input name="opening_stock" data-rule-quantity="true" data-decimals-from="#unit_id" min="0" :label="__('Opening stock')" inputmode="decimal" :hint="__('How many you have right now, in the unit it is sold in.')" />

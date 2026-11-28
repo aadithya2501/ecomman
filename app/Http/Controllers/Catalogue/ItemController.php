@@ -33,6 +33,7 @@ final class ItemController extends Controller
         }
 
         match ($request->query('status')) {
+            'deleted' => $query->onlyTrashed(),
             'inactive' => $query->where('is_active', false),
             'needs_price' => $query->whereNull('sale_price_paise'),
             'all' => null,
@@ -77,6 +78,20 @@ final class ItemController extends Controller
         $save->handle($request->validated(), $request->user(), $item);
 
         return redirect()->route('items.show', $item)->with('status', __(':name was saved.', ['name' => $item->name]));
+    }
+
+    public function destroy(Item $item): RedirectResponse
+    {
+        $item->delete();
+
+        return redirect()->route('items.index')->with('status', __(':name was deleted. You can restore it from Deleted items.', ['name' => $item->name]));
+    }
+
+    public function restore(Item $item): RedirectResponse
+    {
+        $item->restore();
+
+        return redirect()->route('items.show', $item)->with('status', __(':name was restored.', ['name' => $item->name]));
     }
 
     private function formData(Item $item): array

@@ -30,5 +30,18 @@
                 </div>
             </form>
         </x-card>
+
+        @if ($member->id !== auth()->id())
+            <x-card class="mt-6 flex flex-wrap items-center justify-between gap-4 p-6">
+                <div>
+                    <h3 class="text-sm font-semibold">{{ __('Remove from this shop') }}</h3>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ __('They lose access straight away. Their past work stays on record and you can restore them later.') }}</p>
+                </div>
+                <form method="POST" action="{{ route('staff.destroy', $member->id) }}" data-confirm="{{ __('Remove :name from this shop?', ['name' => $member->name]) }}">
+                    @csrf @method('DELETE') @businessField
+                    <x-button variant="secondary" class="text-red-600 dark:text-red-400"><x-heroicon-m-user-minus class="size-4" />{{ __('Remove') }}</x-button>
+                </form>
+            </x-card>
+        @endif
     </div>
 @endsection

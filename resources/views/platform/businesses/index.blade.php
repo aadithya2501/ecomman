@@ -41,6 +41,7 @@
                             <p>{{ trans_choice(':count person|:count people', $shop->users_count, ['count' => $shop->users_count]) }}</p>
                             <p>{{ __('Added :date', ['date' => $shop->created_at->format('j M Y')]) }}</p>
                         </div>
+                        <x-button :href="route('platform.businesses.edit', $shop)" variant="secondary"><x-heroicon-m-pencil-square class="size-4" /><span class="sr-only sm:not-sr-only">{{ __('Edit') }}</span></x-button>
                         <form method="POST" action="{{ route('platform.businesses.enter', $shop) }}">
                             @csrf
                             <x-button variant="secondary">{{ __('Enter') }}<x-heroicon-m-arrow-right class="size-4" /></x-button>
@@ -50,4 +51,18 @@
             </ul>
         @endif
     </x-card>
+
+    @if ($deleted->isNotEmpty())
+        <h3 class="mt-8 text-sm font-semibold text-zinc-500">{{ __('Deleted shops') }}</h3>
+        <x-card class="mt-2 divide-y divide-zinc-100 dark:divide-white/5">
+            @foreach ($deleted as $gone)
+                <div class="flex items-center justify-between gap-4 px-5 py-3 text-sm">
+                    <span class="text-zinc-500">{{ $gone->name }} · {{ __('deleted :date', ['date' => $gone->deleted_at->format('j M Y')]) }}</span>
+                    <form method="POST" action="{{ route('platform.businesses.restore', $gone->id) }}">@csrf
+                        <button class="rounded-lg px-2.5 py-1 font-medium text-accent hover:bg-accent/10">{{ __('Restore') }}</button>
+                    </form>
+                </div>
+            @endforeach
+        </x-card>
+    @endif
 @endsection

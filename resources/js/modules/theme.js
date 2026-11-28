@@ -1,6 +1,5 @@
 import $ from 'jquery';
 
-const NEXT = { light: 'dark', dark: 'system', system: 'light' };
 const STORAGE_KEY = 'kada.theme';
 const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
@@ -22,19 +21,27 @@ function remember(theme) {
     }
 }
 
-/** Cycles light → dark → system on [data-theme-toggle] and saves the choice. */
+/** Appearance menu: [data-theme-option] for light/dark/system, [data-palette-option] for colours. */
 export function initThemeToggle() {
-    const $toggle = $('[data-theme-toggle]');
+    const $menu = $('[data-appearance]');
+    const url = $menu.data('url');
+    const save = (data) => $.ajax({ url, method: 'PATCH', data });
 
-    $toggle.on('click', function () {
-        const current = document.documentElement.dataset.theme || 'system';
-        const next = NEXT[current] || 'system';
+    $menu.on('click', '[data-theme-option]', function () {
+        const theme = $(this).data('theme-option');
+        applyTheme(theme);
+        remember(theme);
+        $menu.find('[data-theme-option]').attr('aria-pressed', 'false');
+        $(this).attr('aria-pressed', 'true');
+        save({ theme });
+    });
 
-        applyTheme(next);
-        remember(next);
-        $toggle.attr('aria-label', $toggle.data(`label-${next}`));
-
-        $.ajax({ url: $(this).data('url'), method: 'PATCH', data: { theme: next } });
+    $menu.on('click', '[data-palette-option]', function () {
+        const palette = $(this).data('palette-option');
+        document.documentElement.dataset.palette = palette;
+        $menu.find('[data-palette-option]').attr('aria-pressed', 'false');
+        $(this).attr('aria-pressed', 'true');
+        save({ palette });
     });
 
     if (media && media.addEventListener) {

@@ -21,6 +21,7 @@ class User extends Authenticatable
         'email',
         'password',
         'theme',
+        'palette',
     ];
 
     protected $hidden = [
@@ -39,7 +40,9 @@ class User extends Authenticatable
 
     public function businesses(): BelongsToMany
     {
-        return $this->belongsToMany(Business::class)->using(BusinessUser::class)->withPivot('is_active')->withTimestamps();
+        return $this->belongsToMany(Business::class)->using(BusinessUser::class)
+            ->withPivot('is_active', 'removed_at')->withTimestamps()
+            ->wherePivotNull('removed_at');
     }
 
     /** Shops this user may currently work in. */

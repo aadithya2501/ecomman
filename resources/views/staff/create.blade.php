@@ -13,10 +13,10 @@
                 @csrf
                 @businessField
                 <div class="grid gap-5 sm:grid-cols-2">
-                    <x-form.input name="name" :label="__('Name')" required autocomplete="off" />
-                    <x-form.input name="email" type="email" :label="__('Email')" required autocomplete="off" />
+                    <x-form.input name="name" :label="__('Name')" required maxlength="255" autocomplete="off" />
+                    <x-form.input name="email" type="email" :label="__('Email')" required maxlength="255" autocomplete="off" />
                 </div>
-                <x-form.input name="password" type="password" :label="__('Password')" :hint="__('At least 8 characters. Not needed if they already have an account.')" autocomplete="new-password" />
+                <x-form.input name="password" type="password" minlength="8" :label="__('Password')" :hint="__('At least 8 characters. Not needed if they already have an account.')" autocomplete="new-password" />
                 <x-form.role-picker selected="cashier" />
                 <div class="flex justify-end gap-3 pt-2">
                     <x-button :href="route('staff.index')" variant="secondary">{{ __('Cancel') }}</x-button>

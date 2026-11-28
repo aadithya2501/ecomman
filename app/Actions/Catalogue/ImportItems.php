@@ -179,6 +179,9 @@ final class ImportItems
 
         $categoryId = null;
         if (filled($row['category'] ?? null)) {
+            if (Category::onlyTrashed()->where('name', $row['category'])->exists()) {
+                throw ValidationException::withMessages(['category' => __('category ":name" was deleted. Restore it on the Categories page first.', ['name' => $row['category']])]);
+            }
             $categoryId = Category::firstOrCreate(['name' => $row['category']])->id;
         }
 
@@ -221,8 +224,8 @@ final class ImportItems
         }
 
         $field = array_key_first($errors->messages());
-        if ($field === 'unit') {
-            return $errors->first('unit');   // already says which unit is wrong
+        if (in_array($field, ['unit', 'category'], true)) {
+            return $errors->first($field);   // already names the unit or category
         }
         $column = ['gst_rate_bp' => 'gst_rate', 'unit_id' => 'unit', 'category_id' => 'category'][$field] ?? $field;
 

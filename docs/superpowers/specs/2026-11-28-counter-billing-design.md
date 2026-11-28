@@ -169,6 +169,33 @@ Later: online orders, Malayalam UI, Tally export, multi-branch.
   colour, and feature switches. A GSTIN's first two digits must match the
   shop's state code, because GST billing depends on it.
 
+## Validation, deleting and appearance (added 2026-11-28)
+
+*Asked for by the owner: "proper validations (jQuery), CRUD operations, soft
+deletes, and theme colours beyond dark and light". The owner said to go ahead
+without further questions; the details below are Claude's calls.*
+
+- **Browser validation:** every form is checked in the browser with the jQuery
+  Validation plugin before it is sent: required fields, lengths, emails, and
+  shop-specific formats (Indian prices, quantities with or without decimals
+  depending on the unit, HSN, GSTIN, colour). Messages come from
+  `lang/en.json`. The server keeps all its checks and stays the authority.
+- **Soft deletes:** items, units, categories and shops (platform admin) are
+  soft-deleted and can be restored from a "Deleted" view. Their SKU, barcode,
+  unit code, category name or shop slug stays reserved while deleted, so
+  restoring never clashes. Units and categories can't be deleted while any
+  item (deleted or not) uses them. Stock history is never deleted.
+- **Staff:** owners can remove someone from the shop (kept as "removed",
+  restorable) as well as switch them off. The last active owner can't be
+  removed. Adding a removed person again restores them.
+- **Platform admin** can edit a shop's details (name, GSTIN, state, phone,
+  address, colour, features).
+- **Appearance:** besides light / dark / match device, each person picks a
+  colour palette for backgrounds and text: Classic (neutral grey), Slate
+  (cool), Sand (warm), Ocean (blue-tinted) and High contrast (stronger text
+  and borders). Each works in light and dark. Saved per person, applied by
+  the server before the page paints. The shop's brand colour still applies on top.
+
 ## Left to the builder
 
 Visual details within the stated look, internal file layout, which Laravel

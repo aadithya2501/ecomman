@@ -6,7 +6,7 @@
         </span>
         <x-heroicon-m-chevron-down class="hidden size-4 text-zinc-400 sm:block" />
     </button>
-    <div class="absolute right-0 mt-2 w-64 origin-top-right rounded-2xl bg-white p-1.5 shadow-lg ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10" data-dropdown-menu hidden>
+    <div class="absolute right-0 mt-2 w-64 origin-top-right rounded-2xl bg-surface p-1.5 shadow-lg ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10" data-dropdown-menu hidden>
         <div class="px-3 py-2.5">
             <p class="truncate text-sm font-medium">{{ $user->name }}</p>
             <p class="truncate text-xs text-zinc-500 dark:text-zinc-400">{{ $user->email }}</p>

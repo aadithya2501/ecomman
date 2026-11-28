@@ -12,7 +12,7 @@
             <x-heroicon-m-chevron-up-down class="size-4 text-zinc-400" />
             <span class="sr-only">{{ __('Switch shop') }}</span>
         </button>
-        <div class="absolute right-0 mt-2 w-72 rounded-2xl bg-white p-1.5 shadow-lg ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10" data-dropdown-menu hidden>
+        <div class="absolute right-0 mt-2 w-72 rounded-2xl bg-surface p-1.5 shadow-lg ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10" data-dropdown-menu hidden>
             <p class="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-zinc-400">{{ __('Switch shop') }}</p>
             @foreach ($switchableBusinesses as $shop)
                 <form method="POST" action="{{ route('business.switch') }}">

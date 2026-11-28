@@ -13,7 +13,7 @@
             <x-card class="p-6">
                 <h3 class="text-sm font-semibold">{{ __('Shop') }}</h3>
                 <div class="mt-4 space-y-5">
-                    <x-form.input name="shop[name]" :label="__('Shop name')" required />
+                    <x-form.input name="shop[name]" :label="__('Shop name')" required maxlength="255" />
 
                     <fieldset>
                         <legend class="text-sm font-medium">{{ __('Type of shop') }}</legend>
@@ -29,7 +29,7 @@
                     </fieldset>
 
                     <div class="grid gap-5 sm:grid-cols-2">
-                        <x-form.input name="shop[gstin]" :label="__('GSTIN (optional)')" maxlength="15" class="uppercase" />
+                        <x-form.input name="shop[gstin]" :label="__('GSTIN (optional)')" data-rule-gstin="true" maxlength="15" class="uppercase" />
                         <x-form.input name="shop[phone]" type="tel" :label="__('Phone (optional)')" />
                     </div>
 
@@ -51,9 +51,9 @@
                 <div class="mt-4 space-y-5">
                     <div class="grid gap-5 sm:grid-cols-2">
                         <x-form.input name="owner[name]" :label="__('Name')" required />
-                        <x-form.input name="owner[email]" type="email" :label="__('Email')" required />
+                        <x-form.input name="owner[email]" type="email" :label="__('Email')" required maxlength="255" />
                     </div>
-                    <x-form.input name="owner[password]" type="password" :label="__('Password')" :hint="__('At least 8 characters.')" autocomplete="new-password" />
+                    <x-form.input name="owner[password]" type="password" minlength="8" :label="__('Password')" :hint="__('At least 8 characters.')" autocomplete="new-password" />
                 </div>
             </x-card>
 

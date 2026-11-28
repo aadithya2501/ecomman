@@ -56,6 +56,8 @@ final class SaveItemRequest extends FormRequest
         return [
             'hsn_code.regex' => __('An HSN code has 4, 6 or 8 digits.'),
             'gst_rate_bp.in' => __('Pick one of the GST rates in the list.'),
+            'sku.unique' => __('This SKU is already used, possibly by a deleted item. Restore that item or pick another SKU.'),
+            'barcode.unique' => __('This barcode is already used, possibly by a deleted item. Restore that item or check the barcode.'),
         ];
     }
 }

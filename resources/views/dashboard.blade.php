@@ -20,9 +20,9 @@
         ] as $card)
             @php($body = view('partials.dashboard-card', ['card' => $card]))
             @if (! empty($card['href']))
-                <a href="{{ $card['href'] }}" class="block rounded-2xl bg-white p-5 shadow-sm ring-1 ring-zinc-900/5 transition hover:ring-accent/40 dark:bg-zinc-900 dark:ring-white/10">{{ $body }}</a>
+                <a href="{{ $card['href'] }}" class="block rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-zinc-900/5 transition hover:ring-accent/40 dark:bg-zinc-900 dark:ring-white/10">{{ $body }}</a>
             @else
-                <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10">{{ $body }}</div>
+                <div class="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10">{{ $body }}</div>
             @endif
         @endforeach
     </div>
