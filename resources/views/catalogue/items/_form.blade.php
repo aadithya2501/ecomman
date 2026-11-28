@@ -66,7 +66,9 @@
     <x-card class="p-6">
         <h3 class="text-sm font-semibold">{{ __('Stock') }}</h3>
         <div class="mt-4 grid gap-5 sm:grid-cols-2">
-            @isset($openingStockField){{ $openingStockField }}@endisset
+            @if (! $item->exists)
+                @include('catalogue.items._opening-stock')
+            @endif
             <x-form.input name="reorder_level" :label="__('Reorder level')" :value="Quantity::toInput($item->reorder_level_milli)" inputmode="decimal" :hint="__('Shows in Low stock when stock falls to this.')" />
             @if ($business->hasFeature('warranty'))
                 <x-form.input name="warranty_months" type="number" min="0" max="120" :label="__('Warranty (months)')" :value="$item->warranty_months" />

@@ -42,3 +42,10 @@ $(() => {
     $('#quantity').on('input', sync);
     sync();
 });
+
+// Settings: preview the brand colour while picking it.
+$(() => {
+    $('[data-accent-picker]').on('input', function () {
+        $('[data-accent-preview]').css('--accent', this.value);
+    });
+});

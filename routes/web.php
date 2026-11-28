@@ -7,6 +7,7 @@ use App\Http\Controllers\Catalogue\ItemImportController;
 use App\Http\Controllers\Catalogue\UnitController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Platform\BusinessController as PlatformBusinessController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\Stock\StockAdjustmentController;
 use App\Http\Controllers\Stock\StockInController;
@@ -61,9 +62,10 @@ Route::middleware(['auth', 'business'])->group(function () {
         Route::post('/items/{item}/adjust', [StockAdjustmentController::class, 'store'])->name('stock.adjust.store');
     });
 
-    // Placeholder until the settings module lands (Plan 2).
-    Route::view('/settings', 'placeholder', ['title' => 'Settings'])
-        ->middleware('can:settings.manage')->name('settings.edit');
+    Route::middleware('can:settings.manage')->group(function () {
+        Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    });
 });
 
 Route::middleware(['auth', 'super_admin'])->prefix('platform')->name('platform.')

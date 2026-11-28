@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Support\BusinessTypes\BusinessType;
 use App\Support\BusinessTypes\BusinessTypeRegistry;
+use InvalidArgumentException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -29,6 +31,21 @@ class Business extends Model
             'settings' => 'array',
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * The brand colour is printed into style attributes, so only "#rrggbb" is
+     * ever stored, whichever code path writes it.
+     */
+    protected function accentColor(): Attribute
+    {
+        return Attribute::make(set: function (string $value) {
+            if (! preg_match('/^#[0-9a-fA-F]{6}$/', $value)) {
+                throw new InvalidArgumentException('Brand colour must look like #4f46e5.');
+            }
+
+            return strtolower($value);
+        });
     }
 
     public function hasFeature(string $feature): bool

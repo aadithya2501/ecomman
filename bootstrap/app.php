@@ -15,6 +15,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'business' => \App\Http\Middleware\SetCurrentBusiness::class,
             'super_admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
         ]);
+
+        // The shop must be known before route-model binding looks up shop-owned
+        // records (e.g. /items/{item}); otherwise the shop scope finds nothing.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: \App\Http\Middleware\SetCurrentBusiness::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

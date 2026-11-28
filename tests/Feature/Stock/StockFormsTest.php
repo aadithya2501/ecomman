@@ -89,3 +89,12 @@ it('shows stock buttons only to people who may use them', function () {
 
     $this->get("/items/{$item->id}")->assertDontSee(route('stock.in.create', $item))->assertDontSee(route('stock.adjust.create', $item));
 });
+
+it('offers an opening stock field when adding an item, but not when editing', function () {
+    actingInBusiness('owner');
+    Unit::create(['name' => 'Pieces', 'code' => 'pcs']);
+    $item = Item::factory()->create();
+
+    $this->get('/items/create')->assertSee('name="opening_stock"', false);
+    $this->get("/items/{$item->id}/edit")->assertDontSee('name="opening_stock"', false);
+});
