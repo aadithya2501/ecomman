@@ -1,59 +1,114 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Kada
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Billing, stock and staff software for small retail shops in India: stationery,
+plumbing, electrical and electronics stores. One installation serves many shops.
 
-## About Laravel
+- **Items and stock:** units, categories, GST rates, prices, stock history, low-stock alerts, CSV import, serial numbers
+- **Staff:** Owner, Manager, Cashier and Store staff roles, set per shop
+- **Platform admin:** add shops, edit them, open any shop, delete and restore
+- **Look:** light, dark and auto modes, five colour palettes, and a brand colour per shop
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Counter billing and GST invoices come next. The plan is in `docs/superpowers/specs/`.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Run it on your computer
 
-## Learning Laravel
+You need three free tools. Install them once.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+| Tool | Version | Windows / Mac | Linux |
+|---|---|---|---|
+| PHP | 8.3 or newer | [Laravel Herd](https://herd.laravel.com) installs PHP and Composer together | `sudo apt install php8.3-cli php8.3-sqlite3 php8.3-mbstring php8.3-xml php8.3-curl php8.3-intl unzip` |
+| Composer | 2.x | included with Herd | [getcomposer.org/download](https://getcomposer.org/download/) |
+| Node.js | 20 or newer | [nodejs.org](https://nodejs.org) (LTS) | [nodejs.org](https://nodejs.org) |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Also install **Git** ([git-scm.com](https://git-scm.com)) if you don't have it.
 
-## Laravel Sponsors
+To check they're installed, open a terminal (on Windows, *PowerShell*; on a Mac, *Terminal*) and run:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+php -v
+```
 
-### Premium Partners
+```bash
+composer -V
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+node -v
+```
 
-## Contributing
+Each should print a version number. If one says "not found", install that tool, then close and reopen the terminal.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 1. Get the code
 
-## Code of Conduct
+```bash
+git clone https://github.com/aadithya2501/ecomman kada
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+cd kada
+```
 
-## Security Vulnerabilities
+### 2. Set it up (one command, takes a few minutes the first time)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer run setup
+```
 
-## License
+This installs the PHP and JavaScript packages, creates the `.env` settings file and
+a local SQLite database, loads three demo shops, and builds the CSS and JavaScript.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 3. Start it
+
+```bash
+php artisan serve
+```
+
+Open **http://localhost:8000** in your browser. Leave the terminal open while you use it;
+press `Ctrl+C` in it to stop.
+
+### 4. Sign in
+
+Every demo account's password is `password`. They exist only on your computer.
+
+| Who | Email | What you'll see |
+|---|---|---|
+| Platform admin | `admin@kada.test` | All shops: add, edit, open, delete |
+| Shop owner | `owner@malabar-pipes-fittings.test` | Everything in a plumbing shop |
+| Cashier | `cashier@malabar-pipes-fittings.test` | Limited view: no cost prices, no settings |
+
+The other demo shops are `kochi-stationers` and `thrissur-electronics`. Use the same
+pattern (`owner@…test`, `cashier@…test`).
+
+The demo shops start with no items. To load some quickly, go to **Items → Import →
+Download template**, then import that file.
+
+---
+
+## Everyday commands
+
+| To… | Run |
+|---|---|
+| Start the app | `php artisan serve` |
+| Start it and rebuild CSS/JS automatically as you edit | `composer run dev` |
+| Run the automated tests | `php artisan test` |
+| Reset everything to fresh demo data | `php artisan migrate:fresh --seed` |
+| Make your own platform admin | `php artisan kada:make-super-admin you@example.com` |
+| Rebuild CSS/JS after changing them | `npm run build` |
+
+## If something goes wrong
+
+- **`composer` or `php` not found:** the tool isn't installed, or the terminal was opened before installing. Reopen the terminal.
+- **"could not find driver" or SQLite errors:** your PHP is missing the SQLite extension. Herd includes it; on Linux install `php8.3-sqlite3`.
+- **The page has no styling:** run `npm run build`.
+- **Port 8000 is busy:** run `php artisan serve --port=8080` and open http://localhost:8080.
+- **Setup stopped halfway:** run `composer run setup` again. It picks up where it left off.
+
+## Running it on a live server
+
+Use MySQL 8 instead of SQLite. In `.env`, set `DB_CONNECTION=mysql` and fill in
+`DB_HOST`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD`. Also set `APP_ENV=production`,
+`APP_DEBUG=false` and `APP_URL`. Then run `php artisan migrate --force` and
+`php artisan kada:make-super-admin you@example.com`. Demo shops are never created on a
+production server.

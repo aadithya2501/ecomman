@@ -100,3 +100,10 @@ it('does not seed demo shops or the demo admin outside local and testing', funct
 
     expect(Business::count())->toBe(0)->and(User::count())->toBe(0);
 });
+
+it('can run the demo seeder twice without duplicating shops', function () {
+    $this->seed(DemoSeeder::class);
+    $this->seed(DemoSeeder::class);
+
+    expect(Business::count())->toBe(3)->and(User::count())->toBe(7);
+});
