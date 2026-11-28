@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Platform\BusinessController as PlatformBusinessController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\SwitchBusinessController;
 use App\Http\Controllers\ThemeController;
@@ -33,3 +34,11 @@ Route::middleware(['auth', 'business'])->group(function () {
     Route::view('/settings', 'placeholder', ['title' => 'Settings'])
         ->middleware('can:settings.manage')->name('settings.edit');
 });
+
+Route::middleware(['auth', 'super_admin'])->prefix('platform')->name('platform.')
+    ->controller(PlatformBusinessController::class)->group(function () {
+        Route::get('/businesses', 'index')->name('businesses.index');
+        Route::get('/businesses/create', 'create')->name('businesses.create');
+        Route::post('/businesses', 'store')->name('businesses.store');
+        Route::post('/businesses/{business}/enter', 'enter')->name('businesses.enter');
+    });

@@ -2,6 +2,7 @@ import $ from 'jquery';
 import { initThemeToggle } from './modules/theme';
 import { initDropdowns } from './modules/dropdown';
 import { initSidebar } from './modules/sidebar';
+import { initTableSearch } from './modules/table-search';
 
 window.$ = window.jQuery = $;
 
@@ -17,4 +18,5 @@ $(() => {
     initThemeToggle();
     initDropdowns();
     initSidebar();
+    initTableSearch();
 });

@@ -16,7 +16,7 @@
 
                 <label class="flex items-start gap-3 rounded-xl p-3.5 ring-1 ring-zinc-200 dark:ring-white/10">
                     <input type="hidden" name="is_active" value="0">
-                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $isActive)) class="mt-0.5 size-4 rounded border-zinc-300 text-accent focus:ring-accent">
+                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $isActive)) class="mt-0.5 size-4 rounded border-zinc-300 text-accent accent-accent focus:ring-accent">
                     <span>
                         <span class="block text-sm font-medium">{{ __('Can sign in to this shop') }}</span>
                         <span class="mt-0.5 block text-xs text-zinc-500 dark:text-zinc-400">{{ __('Turn this off when someone leaves. Their past bills stay on record.') }}</span>

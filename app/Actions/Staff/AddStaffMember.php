@@ -20,6 +20,10 @@ final class AddStaffMember
     {
         return DB::transaction(function () use ($business, $data) {
             $email = Str::lower(trim($data['email']));
+
+            if ($email === '') {
+                throw ValidationException::withMessages(['email' => __('An email address is required.')]);
+            }
             $user = User::whereRaw('lower(email) = ?', [$email])->first();
 
             if ($user && $business->users()->whereKey($user->id)->exists()) {

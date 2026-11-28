@@ -24,7 +24,7 @@
                    class="mt-1.5 block w-full rounded-xl border-0 bg-white px-3.5 py-2.5 shadow-sm ring-1 ring-zinc-300 focus:ring-2 focus:ring-accent dark:bg-zinc-900 dark:ring-zinc-700">
         </div>
         <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-            <input type="checkbox" name="remember" class="size-4 rounded border-zinc-300 text-accent focus:ring-accent dark:border-zinc-600 dark:bg-zinc-900">
+            <input type="checkbox" name="remember" class="size-4 rounded border-zinc-300 text-accent accent-accent focus:ring-accent dark:border-zinc-600 dark:bg-zinc-900">
             {{ __('Keep me signed in') }}
         </label>
         <button type="submit" class="w-full rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">

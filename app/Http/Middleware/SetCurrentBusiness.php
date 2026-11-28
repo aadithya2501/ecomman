@@ -26,7 +26,7 @@ final class SetCurrentBusiness
 
         if ($business === null) {
             if ($user->is_super_admin) {
-                abort(403);
+                return redirect()->route('platform.businesses.index');
             }
 
             Auth::guard('web')->logout();

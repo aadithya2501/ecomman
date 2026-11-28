@@ -16,7 +16,7 @@ final class AppLayoutComposer
         $user = auth()->user();
         $business = $this->current->get();
 
-        $nav = collect(config('navigation'))
+        $nav = collect(config($business ? 'navigation' : 'platform_navigation'))
             ->filter(fn (array $item) => Route::has($item['route'])
                 && ($item['permission'] === null || $user?->can($item['permission'])))
             ->values();
@@ -28,6 +28,8 @@ final class AppLayoutComposer
             'theme' => in_array($user?->theme, ['light', 'dark', 'system'], true) ? $user->theme : 'system',
             'navItems' => $nav,
             'roleLabel' => $roleKey ? __(config("kada_permissions.labels.{$roleKey}")) : null,
+            'viewingAsAdmin' => $business && $user?->is_super_admin
+                && ! $user->businesses()->whereKey($business->id)->exists(),
             'switchableBusinesses' => $user && ! $user->is_super_admin
                 ? $user->activeBusinesses()->orderBy('businesses.name')->get(['businesses.id', 'businesses.name', 'businesses.accent_color', 'businesses.business_type'])
                 : collect(),

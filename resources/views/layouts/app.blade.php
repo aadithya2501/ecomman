@@ -32,6 +32,13 @@
     </aside>
 
     <div class="lg:pl-[260px]">
+        @if ($viewingAsAdmin)
+            <div class="flex items-center justify-center gap-3 bg-zinc-900 px-4 py-2 text-sm text-white dark:bg-white dark:text-zinc-900">
+                <x-heroicon-o-eye class="size-4 shrink-0" />
+                <span class="truncate">{{ __('Viewing :name as platform admin', ['name' => $currentBusiness->name]) }}</span>
+                <a href="{{ route('platform.businesses.index') }}" class="shrink-0 font-semibold underline underline-offset-2">{{ __('Exit') }}</a>
+            </div>
+        @endif
         @include('partials.topbar')
 
         <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">

@@ -12,7 +12,10 @@
 
 <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="{{ __('Main') }}">
     @foreach ($navItems as $item)
-        @php($active = request()->routeIs($item['route']) || request()->routeIs(\Illuminate\Support\Str::beforeLast($item['route'], '.').'.*') && $item['route'] !== 'dashboard')
+        {{-- An ".index" entry stays active on its sub-pages (create, edit); other entries match exactly. --}}
+        @php($active = request()->routeIs($item['route'])
+            || (str_ends_with($item['route'], '.index') && request()->routeIs(\Illuminate\Support\Str::beforeLast($item['route'], '.').'.*')
+                && ! collect($navItems)->contains(fn ($other) => $other['route'] !== $item['route'] && request()->routeIs($other['route']))))
         <a href="{{ route($item['route']) }}"
            @class([
                'group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition',
