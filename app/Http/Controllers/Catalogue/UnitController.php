@@ -29,7 +29,14 @@ final class UnitController extends Controller
 
     public function update(Request $request, Unit $unit): RedirectResponse
     {
-        $unit->update($this->validated($request, $unit));
+        $data = $this->validated($request, $unit);
+
+        // Stock in this unit may already hold decimals; switching them off would misread it.
+        if ($unit->allows_decimal && ! $data['allows_decimal'] && Item::where('unit_id', $unit->id)->exists()) {
+            return back()->withErrors(['allows_decimal' => __('Items are counted in this unit, so decimals must stay on. Make a new unit for whole numbers instead.')]);
+        }
+
+        $unit->update($data);
 
         return redirect()->route('units.index')->with('status', __('Unit saved.'));
     }

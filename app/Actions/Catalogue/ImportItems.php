@@ -30,7 +30,7 @@ final class ImportItems
 
     public function handle(string $path, User $by): ImportResult
     {
-        [$header, $rows] = $this->read($path);
+        [$header, $rows, $errors] = $this->read($path);
 
         if ($fileError = $this->checkHeader($header) ?? (count($rows) > self::MAX_ROWS
             ? __('the file has more than :max rows', ['max' => number_format(self::MAX_ROWS)])
@@ -38,7 +38,7 @@ final class ImportItems
             return new ImportResult(0, [0 => $fileError]);
         }
 
-        $errors = $this->duplicatesInFile($rows);
+        $errors += $this->duplicatesInFile(array_diff_key($rows, $errors));
         $created = 0;
 
         try {
@@ -77,19 +77,28 @@ final class ImportItems
         return new ImportResult($created, []);
     }
 
-    /** @return array{0: list<string>, 1: array<int, array<string, string>>} header and rows keyed by spreadsheet row number */
+    /**
+     * @return array{0: list<string>, 1: array<int, array<string, string>>, 2: array<int, string>}
+     *         header (blank headings removed), rows keyed by spreadsheet row number, and row errors
+     */
     private function read(string $path): array
     {
         $content = (string) file_get_contents($path);
         $content = preg_replace('/^\xEF\xBB\xBF/', '', $content);
+        if (! mb_check_encoding($content, 'UTF-8')) {
+            // Excel on Windows saves "CSV" in Windows-1252 unless told otherwise.
+            $content = mb_convert_encoding($content, 'UTF-8', 'Windows-1252');
+        }
         $content = str_replace(["\r\n", "\r"], "\n", $content);
 
         $stream = fopen('php://temp', 'r+');
         fwrite($stream, $content);
         rewind($stream);
 
-        $header = array_map(fn ($h) => strtolower(trim((string) $h)), fgetcsv($stream, escape: '') ?: []);
+        $rawHeader = array_map(fn ($h) => strtolower(trim((string) $h)), fgetcsv($stream, escape: '') ?: []);
+        $named = array_filter($rawHeader, fn ($h) => $h !== '');   // Excel often adds empty columns at the end
         $rows = [];
+        $errors = [];
         $line = 1;
 
         while (($cells = fgetcsv($stream, escape: '')) !== false) {
@@ -97,17 +106,36 @@ final class ImportItems
             if (count(array_filter($cells, fn ($c) => trim((string) $c) !== '')) === 0) {
                 continue;
             }
-            $cells = array_pad(array_slice($cells, 0, count($header)), count($header), '');
-            $rows[$line] = array_map(fn ($c) => trim((string) $c), array_combine($header, $cells));
+
+            $extra = array_filter(array_diff_key($cells, $named), fn ($c) => trim((string) $c) !== '');
+            if ($extra !== []) {
+                $errors[$line] = count($cells) > count($rawHeader)
+                    ? __('this row has more values than the header row. Put quotes around values with commas, like "1,250.50".')
+                    : __('this row has a value in a column with no heading');
+                $rows[$line] = [];
+
+                continue;
+            }
+
+            $row = [];
+            foreach ($named as $index => $column) {
+                $row[$column] = trim((string) ($cells[$index] ?? ''));
+            }
+            $rows[$line] = $row;
         }
 
         fclose($stream);
 
-        return [$header, $rows];
+        return [array_values($named), $rows, $errors];
     }
 
     private function checkHeader(array $header): ?string
     {
+        $repeated = array_unique(array_diff_assoc($header, array_unique($header)));
+        if ($repeated !== []) {
+            return __('the header row repeats :columns', ['columns' => implode(', ', $repeated)]);
+        }
+
         $missing = array_diff(self::REQUIRED, $header);
         if ($missing !== []) {
             return __('the header row must include :columns', ['columns' => implode(', ', $missing)]);

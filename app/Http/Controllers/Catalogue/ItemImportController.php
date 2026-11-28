@@ -22,6 +22,10 @@ final class ItemImportController extends Controller
     {
         $request->validate(['file' => ['required', 'file', 'mimes:csv,txt', 'max:2048']]);
 
+        // A full 5,000-row file runs every row through the item rules (about 13 s
+        // on a laptop); give it room beyond PHP's usual 30 s limit.
+        set_time_limit(120);
+
         $result = $import->handle($request->file('file')->getRealPath(), $request->user());
 
         if ($result->failed()) {

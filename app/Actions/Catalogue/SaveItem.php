@@ -34,6 +34,11 @@ final class SaveItem
         $business = $this->current->require();
         $baseUnit = Unit::findOrFail($data['unit_id']);
 
+        // Every stock figure is counted in the base unit, so it is fixed once stock has been recorded.
+        if ($item && (int) $item->unit_id !== $baseUnit->id && $item->movements()->exists()) {
+            throw ValidationException::withMessages(['unit_id' => __('The unit cannot change after stock has been recorded, because the stock history is counted in it. Add a new item instead.')]);
+        }
+
         $attributes = [
             'name' => trim($data['name']),
             'category_id' => $data['category_id'] ?? null,
@@ -122,10 +127,11 @@ final class SaveItem
 
     private function nextSku(): string
     {
-        $highest = Item::where('sku', 'like', 'ITM-%')->pluck('sku')
-            ->map(fn (string $sku) => (int) substr($sku, 4))
-            ->max() ?? 0;
+        // Automatic SKUs are zero-padded, so the longest then highest one is the latest.
+        $latest = Item::where('sku', 'like', 'ITM-%')
+            ->orderByRaw('LENGTH(sku) DESC')->orderByDesc('sku')
+            ->value('sku');
 
-        return sprintf('ITM-%05d', $highest + 1);
+        return sprintf('ITM-%05d', ($latest ? (int) substr($latest, 4) : 0) + 1);
     }
 }
