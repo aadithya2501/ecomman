@@ -53,10 +53,11 @@ const B = 'http://127.0.0.1:8123';
   ok('bad email and short password blocked', posts === 0 && (await errText('#email')).includes('valid email') && (await errText('#password')).includes('at least 8'));
   await p.screenshot({ path: process.argv[2] + '/staff-validation.png' });
 
-  await p.goto(B + '/units'); posts = 0;
-  await p.fill('form[action$="/units"] #code', '9x'); await p.fill('form[action$="/units"] #name', 'Bad');
-  await p.click('button:has-text("Add unit")'); await p.waitForTimeout(300);
-  ok('unit code "9x" blocked', posts === 0);
+  await p.goto(B + '/units'); await p.waitForSelector('.dt-container');
+  await p.click('a[data-shortcut=new]'); await p.waitForSelector('#app-modal:not([hidden]) #code'); posts = 0;
+  await p.fill('#app-modal #code', '9x'); await p.fill('#app-modal #name', 'Bad');
+  await p.click('#app-modal button:has-text("Add unit")'); await p.waitForTimeout(300);
+  ok('unit code "9x" blocked in the pop-up', posts === 0);
 
   console.log(results.join('\n')); console.log('js errors', JSON.stringify(errors));
   await browser.close();

@@ -1,14 +1,16 @@
-@extends('layouts.app')
+@extends(\App\Support\Ui\Layout::forRequest())
+
+@section('modal-size', 'lg')
 
 @section('title', $member->name)
 
 @section('content')
     <div class="mx-auto max-w-2xl">
-        <a href="{{ route('staff.index') }}" class="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white"><x-heroicon-m-arrow-left class="size-4" />{{ __('Staff') }}</a>
-        <h2 class="mt-3 text-xl font-semibold tracking-tight">{{ $member->name }}</h2>
+        <a data-page-only href="{{ route('staff.index') }}" class="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white"><x-heroicon-m-arrow-left class="size-4" />{{ __('Staff') }}</a>
+        <h2 data-page-only class="mt-3 text-xl font-semibold tracking-tight">{{ $member->name }}</h2>
         <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ $member->email }}</p>
 
-        <x-card class="mt-6 p-6">
+        <x-card class="mt-6 p-6 [#app-modal_&]:mt-4 [#app-modal_&]:p-0 [#app-modal_&]:shadow-none [#app-modal_&]:ring-0">
             <form method="POST" action="{{ route('staff.update', $member->id) }}" class="space-y-6">
                 @csrf
                 @businessField
@@ -25,14 +27,14 @@
                 </label>
 
                 <div class="flex justify-end gap-3">
-                    <x-button :href="route('staff.index')" variant="secondary">{{ __('Cancel') }}</x-button>
+                    <x-button :href="route('staff.index')" variant="secondary" data-modal-close>{{ __('Cancel') }}</x-button>
                     <x-button>{{ __('Save changes') }}</x-button>
                 </div>
             </form>
         </x-card>
 
         @if ($member->id !== auth()->id())
-            <x-card class="mt-6 flex flex-wrap items-center justify-between gap-4 p-6">
+            <x-card data-page-only class="mt-6 flex flex-wrap items-center justify-between gap-4 p-6">
                 <div>
                     <h3 class="text-sm font-semibold">{{ __('Remove from this shop') }}</h3>
                     <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ __('They lose access straight away. Their past work stays on record and you can restore them later.') }}</p>

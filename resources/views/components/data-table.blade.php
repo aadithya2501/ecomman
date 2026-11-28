@@ -7,7 +7,7 @@
 <div {{ $attributes->class(['dt-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl bg-surface shadow-sm ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10']) }}>
     <table class="dt-table w-full text-left text-sm" data-datatable data-source="{{ $source }}"
            data-columns='@json($columns)' data-total="{{ $page['recordsFiltered'] }}" data-empty="{{ $empty }}"
-           @if ($order) data-order='@json($order)' @endif>
+           @if ($order !== null) data-order='@json($order)' @endif>
         <thead>
             <tr>
                 @foreach ($columns as $column)
