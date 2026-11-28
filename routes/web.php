@@ -9,6 +9,7 @@ use App\Http\Controllers\Platform\BusinessController as PlatformBusinessControll
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\Stock\StockAdjustmentController;
 use App\Http\Controllers\Stock\StockInController;
+use App\Http\Controllers\Stock\LowStockController;
 use App\Http\Controllers\SwitchBusinessController;
 use App\Http\Controllers\ThemeController;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,7 @@ Route::middleware(['auth', 'business'])->group(function () {
 
     Route::resource('items', ItemController::class)->only(['index', 'show'])->middleware('can:items.view');
 
+    Route::get('/stock/low', LowStockController::class)->middleware('can:stock.view')->name('stock.low');
     Route::middleware('can:stock.receive')->group(function () {
         Route::get('/items/{item}/stock-in', [StockInController::class, 'create'])->name('stock.in.create');
         Route::post('/items/{item}/stock-in', [StockInController::class, 'store'])->name('stock.in.store');

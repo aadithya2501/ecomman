@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToBusiness;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -69,6 +70,16 @@ class Item extends Model
     public function needsPrice(): bool
     {
         return $this->sale_price_paise === null;
+    }
+
+    /** Active items at or below their reorder level, furthest below first. */
+    public function scopeLowStock(Builder $query): void
+    {
+        $query->where('is_active', true)
+            ->whereNotNull('reorder_level_milli')
+            ->whereColumn('stock_qty_milli', '<=', 'reorder_level_milli')
+            ->orderByRaw('stock_qty_milli - reorder_level_milli')
+            ->orderBy('name');
     }
 
     public function isLowStock(): bool
