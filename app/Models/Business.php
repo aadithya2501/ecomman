@@ -38,7 +38,7 @@ class Business extends Model
 
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class)->withPivot('is_active')->withTimestamps();
+        return $this->belongsToMany(User::class)->using(BusinessUser::class)->withPivot('is_active')->withTimestamps();
     }
 
     public function type(): BusinessType

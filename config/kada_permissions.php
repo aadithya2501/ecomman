@@ -30,4 +30,11 @@ return [
         'cashier' => 'Cashier',
         'store_staff' => 'Store staff',
     ],
+
+    'descriptions' => [
+        'owner' => 'Everything, including profit, prices, deleting bills and staff.',
+        'manager' => 'Purchases, stock and sales reports. No profit figures or staff.',
+        'cashier' => 'Makes bills and takes payments, with a discount limit.',
+        'store_staff' => 'Receives and checks stock. No billing.',
+    ],
 ];

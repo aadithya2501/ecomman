@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\StaffController;
 use App\Http\Controllers\SwitchBusinessController;
 use App\Http\Controllers\ThemeController;
 use Illuminate\Support\Facades\Route;
@@ -20,9 +21,15 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'business'])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
 
-    // Placeholders until their modules land (staff: Task 6; settings: Plan 2).
-    Route::view('/staff', 'placeholder', ['title' => 'Staff'])
-        ->middleware('can:staff.manage')->name('staff.index');
+    Route::middleware('can:staff.manage')->controller(StaffController::class)->group(function () {
+        Route::get('/staff', 'index')->name('staff.index');
+        Route::get('/staff/create', 'create')->name('staff.create');
+        Route::post('/staff', 'store')->name('staff.store');
+        Route::get('/staff/{staff}/edit', 'edit')->whereNumber('staff')->name('staff.edit');
+        Route::put('/staff/{staff}', 'update')->whereNumber('staff')->name('staff.update');
+    });
+
+    // Placeholder until the settings module lands (Plan 2).
     Route::view('/settings', 'placeholder', ['title' => 'Settings'])
         ->middleware('can:settings.manage')->name('settings.edit');
 });

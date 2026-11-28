@@ -39,7 +39,7 @@ class User extends Authenticatable
 
     public function businesses(): BelongsToMany
     {
-        return $this->belongsToMany(Business::class)->withPivot('is_active')->withTimestamps();
+        return $this->belongsToMany(Business::class)->using(BusinessUser::class)->withPivot('is_active')->withTimestamps();
     }
 
     /** Shops this user may currently work in. */

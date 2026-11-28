@@ -1,0 +1,33 @@
+@extends('layouts.app')
+
+@section('title', $member->name)
+
+@section('content')
+    <div class="mx-auto max-w-2xl">
+        <a href="{{ route('staff.index') }}" class="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white"><x-heroicon-m-arrow-left class="size-4" />{{ __('Staff') }}</a>
+        <h2 class="mt-3 text-xl font-semibold tracking-tight">{{ $member->name }}</h2>
+        <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ $member->email }}</p>
+
+        <x-card class="mt-6 p-6">
+            <form method="POST" action="{{ route('staff.update', $member->id) }}" class="space-y-6">
+                @csrf
+                @method('PUT')
+                <x-form.role-picker :selected="$role" />
+
+                <label class="flex items-start gap-3 rounded-xl p-3.5 ring-1 ring-zinc-200 dark:ring-white/10">
+                    <input type="hidden" name="is_active" value="0">
+                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $isActive)) class="mt-0.5 size-4 rounded border-zinc-300 text-accent focus:ring-accent">
+                    <span>
+                        <span class="block text-sm font-medium">{{ __('Can sign in to this shop') }}</span>
+                        <span class="mt-0.5 block text-xs text-zinc-500 dark:text-zinc-400">{{ __('Turn this off when someone leaves. Their past bills stay on record.') }}</span>
+                    </span>
+                </label>
+
+                <div class="flex justify-end gap-3">
+                    <x-button :href="route('staff.index')" variant="secondary">{{ __('Cancel') }}</x-button>
+                    <x-button>{{ __('Save changes') }}</x-button>
+                </div>
+            </form>
+        </x-card>
+    </div>
+@endsection
