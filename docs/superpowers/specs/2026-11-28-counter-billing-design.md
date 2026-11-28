@@ -47,7 +47,9 @@ fast.
 - Runs in a browser on the counter PC (web app). Mobile-friendly for owners.
 - Language: English first; Malayalam UI later (all copy goes through Laravel
   translation helpers from day one).
-- Money stored as integer paise; quantities as decimal(12,3) (metres, kg).
+- Money stored as integer paise; quantities as integer **thousandths of the base unit**
+  ("milli-units": 2.5 m = 2500), shown with up to 3 decimals. Integers avoid float
+  rounding in PHP, which has no bcmath here. *(Amended 2026-11-28; was decimal(12,3).)*
 - GST rates are data per item, not hard-coded (slabs have changed before).
   Intra-state sale → CGST + SGST; inter-state → IGST, decided by the shop's
   state code vs the customer's (Kerala = 32).
@@ -121,6 +123,51 @@ so a demo of one shop looks branded and switching shops is visually obvious.
    limits, trial, Razorpay billing.
 
 Later: online orders, Malayalam UI, Tally export, multi-branch.
+
+## Catalogue & stock (Plan 2) decisions
+
+*Added 2026-11-28. Items marked (call) were decided by Claude; correct them freely.*
+
+- **Units** belong to a shop, each with a short code (`pcs`, `m`, `box`) and whether
+  it allows decimals (metre, feet, kg: yes; pieces, box, set: no). Seeded from
+  the business-type preset; existing shops are backfilled.
+- **Categories** are a flat list per shop (no sub-categories). (call)
+- **Items:** name, SKU (auto `ITM-00001` when left blank), optional barcode,
+  HSN code (4, 6 or 8 digits), GST rate, MRP, sale (retail) price, trade price
+  (only when the shop has `trade_price`), cost price, reorder level, active flag.
+  SKU and barcode are unique within a shop, not across shops.
+- **One alternate unit per item** with a conversion, e.g. 1 box = 10 pcs. Stock is
+  always held in the base unit. (call)
+- **GST rates offered:** 0%, 0.25%, 3%, 5%, 18%, 40% — the slabs after the
+  September 2025 GST reform — kept in config so they can change without code.
+  Stored as basis points (18% = 1800).
+- **Who sees and changes prices:** only `prices.edit` (Owner) sets or changes MRP,
+  sale and trade prices. Managers can create items, but those items are
+  saved without prices and flagged "Price needed" until the owner sets them;
+  price fields a manager submits are ignored. Cost price is visible to anyone
+  with `purchases.manage` or `reports.profit` (Manager, Owner) and never to
+  cashiers or store staff. (call)
+- **Stock is a ledger.** Every change is a movement (opening, stock in,
+  adjustment; sales and purchases arrive in later plans) recording quantity,
+  balance after, who and why. The item keeps a running `stock_qty` updated in
+  the same transaction under a row lock; a command verifies the two agree.
+- **Negative stock is allowed** and shown in red: blocking a sale at a busy
+  counter because the purchase wasn't entered yet is worse. (call)
+- **Stock in** (store staff and up) adds stock with a note, until supplier
+  purchases arrive in Plan 4. **Adjustments** (Manager, Owner) need a reason:
+  damaged, lost, count correction, other.
+- **Serial numbers** (shops with `serial_numbers`): an item can be marked
+  serial-tracked; every unit added must come with a unique serial, and removing
+  stock means choosing which serials. Warranty months per item when the shop
+  has `warranty`.
+- **Low stock:** stock at or below the reorder level. A Low stock page, and a
+  real count on the dashboard card.
+- **Spreadsheet import:** CSV (Excel "Save as CSV" works), up to 5,000 rows.
+  Every row is checked first; if any row is wrong nothing is imported and the
+  errors list row numbers. Creates new items only.
+- **Shop settings page** (Owner): name, GSTIN, state, phone, address, brand
+  colour, and feature switches. A GSTIN's first two digits must match the
+  shop's state code, because GST billing depends on it.
 
 ## Left to the builder
 
