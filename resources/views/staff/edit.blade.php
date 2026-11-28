@@ -11,6 +11,7 @@
         <x-card class="mt-6 p-6">
             <form method="POST" action="{{ route('staff.update', $member->id) }}" class="space-y-6">
                 @csrf
+                @businessField
                 @method('PUT')
                 <x-form.role-picker :selected="$role" />
 

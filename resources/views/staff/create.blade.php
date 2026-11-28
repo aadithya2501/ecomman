@@ -11,6 +11,7 @@
         <x-card class="mt-6 p-6">
             <form method="POST" action="{{ route('staff.store') }}" class="space-y-5">
                 @csrf
+                @businessField
                 <div class="grid gap-5 sm:grid-cols-2">
                     <x-form.input name="name" :label="__('Name')" required autocomplete="off" />
                     <x-form.input name="email" type="email" :label="__('Email')" required autocomplete="off" />

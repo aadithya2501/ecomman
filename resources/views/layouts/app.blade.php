@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @if ($currentBusiness)
+        <meta name="business-id" content="{{ $currentBusiness->id }}">
+    @endif
     <title>@hasSection('title')@yield('title') · @endif{{ $currentBusiness?->name ?? config('app.name') }}</title>
     @if ($theme === 'system')
         <script>

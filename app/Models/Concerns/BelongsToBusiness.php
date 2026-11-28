@@ -4,11 +4,15 @@ namespace App\Models\Concerns;
 
 use App\Models\Business;
 use App\Models\Scopes\BusinessScope;
+use App\Support\Tenancy\BusinessMismatch;
 use App\Support\Tenancy\CurrentBusiness;
 use App\Support\Tenancy\NoCurrentBusiness;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Every shop-owned model uses this: rows are scoped to, and stamped with, the current shop. */
+/**
+ * Every shop-owned model uses this: rows are scoped to, and stamped with, the
+ * current shop, and can never be written into or moved to another shop.
+ */
 trait BelongsToBusiness
 {
     public static function bootBelongsToBusiness(): void
@@ -16,8 +20,19 @@ trait BelongsToBusiness
         static::addGlobalScope(new BusinessScope);
 
         static::creating(function ($model) {
+            $current = app(CurrentBusiness::class)->id();
+
             if ($model->business_id === null) {
-                $model->business_id = app(CurrentBusiness::class)->id() ?? throw new NoCurrentBusiness;
+                $model->business_id = $current ?? throw new NoCurrentBusiness;
+            } elseif ($current !== null && (int) $model->business_id !== $current) {
+                // An explicit shop is only allowed outside a shop (platform jobs, seeding).
+                throw new BusinessMismatch;
+            }
+        });
+
+        static::updating(function ($model) {
+            if ($model->isDirty('business_id')) {
+                throw new BusinessMismatch('A row cannot be moved to another shop.');
             }
         });
     }

@@ -14,6 +14,10 @@ final class UpdateStaffMember
     public function handle(Business $business, User $user, string $role, bool $active): void
     {
         DB::transaction(function () use ($business, $user, $role, $active) {
+            // Serialise staff changes per shop: without this row lock, two owners
+            // demoting each other at the same moment could both pass the check below.
+            Business::query()->whereKey($business->id)->lockForUpdate()->first();
+
             $remainingOwners = array_diff(ShopRoles::activeOwnerIds($business), [$user->id]);
 
             if (($role !== 'owner' || ! $active) && $remainingOwners === []) {

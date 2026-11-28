@@ -13,14 +13,14 @@
 
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ([
-            ['label' => "Today's sales", 'icon' => 'heroicon-o-banknotes'],
-            ['label' => 'Bills today', 'icon' => 'heroicon-o-receipt-percent'],
-            ['label' => 'Low stock', 'icon' => 'heroicon-o-archive-box-arrow-down'],
-            ['label' => 'Credit due', 'icon' => 'heroicon-o-clock'],
+            ['label' => __("Today's sales"), 'icon' => 'heroicon-o-banknotes'],
+            ['label' => __('Bills today'), 'icon' => 'heroicon-o-receipt-percent'],
+            ['label' => __('Low stock'), 'icon' => 'heroicon-o-archive-box-arrow-down'],
+            ['label' => __('Credit due'), 'icon' => 'heroicon-o-clock'],
         ] as $card)
             <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10">
                 <div class="flex items-center justify-between">
-                    <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">{{ __($card['label']) }}</p>
+                    <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">{{ $card['label'] }}</p>
                     <span class="grid size-9 place-items-center rounded-xl bg-accent/10 text-accent">
                         <x-dynamic-component :component="$card['icon']" class="size-5" />
                     </span>

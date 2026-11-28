@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Support\BusinessTypes\BusinessTypeRegistry;
 use App\Support\Tenancy\CurrentBusiness;
 use App\View\Composers\AppLayoutComposer;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -26,5 +27,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(fn ($user) => $user->is_super_admin ? true : null);
 
         View::composer('layouts.app', AppLayoutComposer::class);
+
+        // Stamps a form with the shop it was rendered for (see SetCurrentBusiness).
+        Blade::directive('businessField', fn () => '<input type="hidden" name="_business" value="<?php echo e(app(\\App\\Support\\Tenancy\\CurrentBusiness::class)->id()); ?>">');
     }
 }

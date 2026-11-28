@@ -37,10 +37,34 @@ final class SetCurrentBusiness
                 ->with('error', __('Your access to this shop has been turned off.'));
         }
 
+        if ($this->isForAnotherShop($request, $business)) {
+            $message = __('You switched shops in another tab. This page was for a different shop, so nothing was saved. Please reload and try again.');
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], 409)
+                : redirect()->back()->with('error', $message);
+        }
+
         $request->session()->put('business_id', $business->id);
         $this->current->set($business);
 
         return $next($request);
+    }
+
+    /**
+     * Pages carry the shop they were rendered for (a `_business` form field or
+     * an `X-Business-Id` header). A write that names a different shop came
+     * from a stale tab and must not run against the session's shop.
+     */
+    private function isForAnotherShop(Request $request, Business $business): bool
+    {
+        if ($request->isMethodSafe()) {
+            return false;
+        }
+
+        $claimed = $request->header('X-Business-Id') ?? $request->input('_business');
+
+        return $claimed !== null && (string) $claimed !== (string) $business->id;
     }
 
     private function resolve(Request $request, User $user): ?Business

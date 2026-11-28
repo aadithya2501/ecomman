@@ -7,7 +7,10 @@ use App\Actions\Staff\AddStaffMember;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
-/** Demo data for sales demos and local development. Never runs in production. */
+/**
+ * Demo shops for local development and sales demos on a laptop. Creates a
+ * platform admin with a known password, so it runs only in local and testing.
+ */
 class DemoSeeder extends Seeder
 {
     private const SHOPS = [
@@ -18,8 +21,8 @@ class DemoSeeder extends Seeder
 
     public function run(OnboardShop $onboard, AddStaffMember $addStaff): void
     {
-        if (app()->environment('production')) {
-            $this->command?->warn('DemoSeeder skipped: it never runs in production.');
+        if (! app()->environment(['local', 'testing'])) {
+            $this->command?->warn('DemoSeeder skipped: it only runs in local and testing environments.');
 
             return;
         }

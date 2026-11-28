@@ -92,3 +92,11 @@ it('seeds three demo shops', function () {
         ->and(User::where('is_super_admin', true)->count())->toBe(1)
         ->and(User::whereEmail('cashier@kochi-stationers.test')->first()->roleIn(Business::whereSlug('kochi-stationers')->first()))->toBe('cashier');
 });
+
+it('does not seed demo shops or the demo admin outside local and testing', function () {   // Final review M1 (re-graded)
+    app()->detectEnvironment(fn () => 'staging');
+
+    $this->seed(DemoSeeder::class);
+
+    expect(Business::count())->toBe(0)->and(User::count())->toBe(0);
+});

@@ -5,7 +5,7 @@
         data-label-light="{{ __('Theme: light') }}"
         data-label-dark="{{ __('Theme: dark') }}"
         data-label-system="{{ __('Theme: match device') }}"
-        aria-label="{{ __($theme === 'system' ? 'Theme: match device' : 'Theme: '.$theme) }}"
+        aria-label="{{ ['light' => __('Theme: light'), 'dark' => __('Theme: dark'), 'system' => __('Theme: match device')][$theme] }}"
         title="{{ __('Change theme') }}">
     <x-heroicon-o-sun class="size-5" data-theme-icon="light" />
     <x-heroicon-o-moon class="size-5" data-theme-icon="dark" />
