@@ -105,9 +105,13 @@ export function initValidation() {
             validClass: '',
             errorPlacement($error, $element) {
                 $error.addClass('mt-1.5 text-sm text-red-600 dark:text-red-400');
-                // After the field's own wrapper (label + input + hint), or after radio/checkbox groups.
-                const $wrapper = $element.closest('fieldset, [data-field], div');
-                $error.appendTo($wrapper.length ? $wrapper : $element.parent());
+                // Inside the field's own wrapper: an explicit [data-field], else the
+                // nearest div or fieldset, but never outside the field's own form.
+                const $form = $element.closest('form');
+                let $wrapper = $element.closest('[data-field]');
+                if (!$wrapper.length) $wrapper = $element.closest('fieldset, div');
+                if (!$wrapper.length || !$.contains($form[0], $wrapper[0])) $wrapper = $element.parent();
+                $error.appendTo($wrapper);
             },
             highlight(element) {
                 $(element).addClass(ERROR_RING).attr('aria-invalid', 'true');

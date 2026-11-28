@@ -22,7 +22,9 @@
             @forelse ($categories as $category)
                 <form method="POST" action="{{ route('categories.update', $category) }}" class="flex items-center gap-3 px-5 py-3">
                     @csrf @method('PUT') @businessField
-                    <input name="name" value="{{ $category->name }}" required maxlength="80" aria-label="{{ __('Name') }}" class="min-w-0 flex-1 rounded-xl border-0 bg-transparent px-3 py-2 text-sm ring-1 ring-zinc-200 focus:ring-2 focus:ring-accent dark:ring-white/10">
+                    <div data-field class="min-w-0 flex-1">
+                    <input name="name" value="{{ $category->name }}" id="category-{{ $category->id }}-name" required maxlength="80" aria-label="{{ __('Name') }}" class="w-full rounded-xl border-0 bg-transparent px-3 py-2 text-sm ring-1 ring-zinc-200 focus:ring-2 focus:ring-accent dark:ring-white/10">
+                    </div>
                     <x-button variant="secondary">{{ __('Save') }}</x-button>
                     <button type="submit" form="delete-category-{{ $category->id }}" class="rounded-xl px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10">{{ __('Delete') }}</button>
                 </form>

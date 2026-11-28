@@ -63,6 +63,7 @@
     "Cashier": "Cashier",
     "Categories": "Categories",
     "Category": "Category",
+    "category \":name\" was deleted. Restore it on the Categories page first.": "category \":name\" was deleted. Restore it on the Categories page first.",
     "Category added.": "Category added.",
     "Category deleted.": "Category deleted.",
     "Category restored.": "Category restored.",

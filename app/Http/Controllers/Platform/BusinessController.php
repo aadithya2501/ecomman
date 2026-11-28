@@ -21,7 +21,7 @@ final class BusinessController extends Controller
     {
         $businesses = Business::query()->withCount('users')->latest()->get();
         $ownerIds = $businesses->mapWithKeys(fn (Business $b) => [
-            $b->id => ShopRoles::forBusiness($b)->search('owner'),
+            $b->id => ShopRoles::activeOwnerIds($b)[0] ?? null,
         ]);
         $owners = User::whereKey($ownerIds->filter()->values())->get()->keyBy('id');
 
