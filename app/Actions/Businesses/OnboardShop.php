@@ -2,6 +2,7 @@
 
 namespace App\Actions\Businesses;
 
+use App\Actions\Catalogue\ApplyCatalogPreset;
 use App\Actions\Staff\AddStaffMember;
 use App\Models\Business;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +14,7 @@ final class OnboardShop
         private CreateBusiness $createBusiness,
         private SetupDefaultRoles $setupRoles,
         private AddStaffMember $addStaff,
+        private ApplyCatalogPreset $applyCatalogPreset,
     ) {}
 
     /**
@@ -29,6 +31,7 @@ final class OnboardShop
             );
 
             $this->setupRoles->handle($business);
+            $this->applyCatalogPreset->handle($business);
             $this->addStaff->handle($business, [
                 'name' => $owner['name'] ?? '',
                 'email' => (string) ($owner['email'] ?? ''),

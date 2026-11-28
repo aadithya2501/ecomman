@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Catalogue\CategoryController;
+use App\Http\Controllers\Catalogue\UnitController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Platform\BusinessController as PlatformBusinessController;
 use App\Http\Controllers\StaffController;
@@ -28,6 +30,11 @@ Route::middleware(['auth', 'business'])->group(function () {
         Route::post('/staff', 'store')->name('staff.store');
         Route::get('/staff/{staff}/edit', 'edit')->whereNumber('staff')->name('staff.edit');
         Route::put('/staff/{staff}', 'update')->whereNumber('staff')->name('staff.update');
+    });
+
+    Route::middleware('can:items.manage')->group(function () {
+        Route::resource('units', UnitController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 
     // Placeholder until the settings module lands (Plan 2).
