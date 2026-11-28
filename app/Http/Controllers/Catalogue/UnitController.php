@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Catalogue;
 
 use App\Http\Controllers\Controller;
+use App\Models\Item;
 use App\Models\Unit;
 use App\Support\Tenancy\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -37,9 +36,7 @@ final class UnitController extends Controller
 
     public function destroy(Unit $unit): RedirectResponse
     {
-        $used = Schema::hasTable('items')
-            ? DB::table('items')->where('unit_id', $unit->id)->orWhere('alt_unit_id', $unit->id)->count()
-            : 0;
+        $used = Item::where(fn ($q) => $q->where('unit_id', $unit->id)->orWhere('alt_unit_id', $unit->id))->count();
 
         if ($used > 0) {
             return back()->with('error', __('This is used by :count items. Move them first.', ['count' => $used]));

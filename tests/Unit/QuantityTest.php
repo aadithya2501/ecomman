@@ -26,3 +26,8 @@ it('converts alternate units exactly', fn () => expect(Quantity::toBase(3000, 10
 it('refuses a conversion that leaves a fraction of a milli-unit', fn () => Quantity::toBase(1, 333))->throws(InvalidArgumentException::class);
 
 it('labels GST rates', fn () => expect(GstRate::label(1800))->toBe('18%')->and(GstRate::label(25))->toBe('0.25%')->and(GstRate::label(0))->toBe('0%'));
+
+it('writes milli-units back as plain input text that parses again', fn () => expect(Quantity::toInput(1234567000))->toBe('1234567')
+    ->and(Quantity::toInput(2500))->toBe('2.5')
+    ->and(Quantity::toInput(null))->toBe('')
+    ->and(Quantity::parse(Quantity::toInput(1234567500), true))->toBe(1234567500));

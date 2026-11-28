@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Catalogue;
 
 use App\Http\Controllers\Controller;
+use App\Models\Item;
 use App\Models\Category;
 use App\Support\Tenancy\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -37,7 +36,7 @@ final class CategoryController extends Controller
 
     public function destroy(Category $category): RedirectResponse
     {
-        $used = Schema::hasTable('items') ? DB::table('items')->where('category_id', $category->id)->count() : 0;
+        $used = Item::where('category_id', $category->id)->count();
 
         if ($used > 0) {
             return back()->with('error', __('This is used by :count items. Move them first.', ['count' => $used]));

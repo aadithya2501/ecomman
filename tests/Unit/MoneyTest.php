@@ -16,3 +16,8 @@ it('formats with Indian grouping', fn () => expect(Money::format(12345650))->toB
     ->and(Money::format(5))->toBe('₹0.05')
     ->and(Money::format(99999))->toBe('₹999.99')
     ->and(Money::format(null))->toBe('—'));
+
+it('writes paise back as plain input text that parses again', fn () => expect(Money::toInput(125050))->toBe('1250.50')
+    ->and(Money::toInput(10000000))->toBe('100000.00')
+    ->and(Money::toInput(null))->toBe('')
+    ->and(Money::parse(Money::toInput(125050)))->toBe(125050));

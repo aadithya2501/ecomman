@@ -36,6 +36,12 @@ final class Quantity
         return $sign.IndianNumber::group((string) intdiv($abs, 1000)).($fraction === '' ? '' : '.'.$fraction);
     }
 
+    /** Milli-units → "1234567.5" for a form field (no grouping, so it parses back). */
+    public static function toInput(?int $milli): string
+    {
+        return $milli === null ? '' : str_replace(',', '', self::format($milli));
+    }
+
     /** Converts a quantity in an alternate unit to the base unit; $factorMilli = base milli-units per 1 alternate unit. */
     public static function toBase(int $milli, int $factorMilli): int
     {

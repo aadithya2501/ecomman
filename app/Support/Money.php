@@ -37,4 +37,10 @@ final class Money
 
         return $sign.'₹'.IndianNumber::group((string) intdiv($abs, 100)).'.'.str_pad((string) ($abs % 100), 2, '0', STR_PAD_LEFT);
     }
+
+    /** Paise → "1250.50" for a form field (no grouping, so it parses back). */
+    public static function toInput(?int $paise): string
+    {
+        return $paise === null ? '' : intdiv($paise, 100).'.'.str_pad((string) ($paise % 100), 2, '0', STR_PAD_LEFT);
+    }
 }

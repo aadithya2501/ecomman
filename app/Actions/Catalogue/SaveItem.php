@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Actions\Catalogue;
+
+use App\Models\Item;
+use App\Models\Unit;
+use App\Models\User;
+use App\Support\Money;
+use App\Support\Quantity;
+use App\Support\Tenancy\CurrentBusiness;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
+
+/**
+ * Creates or updates an item from validated form input. Applies the price
+ * rules: only prices.edit sets selling prices, only view-cost sets cost, and
+ * feature-gated fields are ignored for shops without the feature.
+ */
+final class SaveItem
+{
+    public function __construct(private CurrentBusiness $current) {}
+
+    /** @param  array<string, mixed>  $data  validated by SaveItemRequest::rulesFor */
+    public function handle(array $data, User $by, ?Item $item = null): Item
+    {
+        $business = $this->current->require();
+        $baseUnit = Unit::findOrFail($data['unit_id']);
+
+        $attributes = [
+            'name' => trim($data['name']),
+            'category_id' => $data['category_id'] ?? null,
+            'barcode' => filled($data['barcode'] ?? null) ? trim($data['barcode']) : null,
+            'hsn_code' => filled($data['hsn_code'] ?? null) ? $data['hsn_code'] : null,
+            'gst_rate_bp' => (int) $data['gst_rate_bp'],
+            'unit_id' => $baseUnit->id,
+            'alt_unit_id' => filled($data['alt_unit_id'] ?? null) ? (int) $data['alt_unit_id'] : null,
+            'reorder_level_milli' => $this->quantity($data, 'reorder_level', $baseUnit, allowZero: true),
+            'is_active' => (bool) ($data['is_active'] ?? $item?->is_active ?? true),
+        ];
+        $attributes['alt_unit_factor_milli'] = $attributes['alt_unit_id']
+            ? $this->quantity($data, 'alt_unit_factor', $baseUnit, allowZero: false)
+            : null;
+
+        if (filled($data['sku'] ?? null)) {
+            $attributes['sku'] = trim($data['sku']);
+        } elseif ($item === null) {
+            $attributes['sku'] = $this->nextSku();
+        }
+
+        if ($by->can('prices.edit')) {
+            $attributes['mrp_paise'] = Money::parse($data['mrp'] ?? null);
+            $attributes['sale_price_paise'] = Money::parse($data['sale_price'] ?? null);
+            if ($business->hasFeature('trade_price')) {
+                $attributes['trade_price_paise'] = Money::parse($data['trade_price'] ?? null);
+            }
+        }
+
+        if ($by->can('view-cost')) {
+            $attributes['cost_price_paise'] = Money::parse($data['cost_price'] ?? null);
+        }
+
+        if ($business->hasFeature('warranty')) {
+            $attributes['warranty_months'] = filled($data['warranty_months'] ?? null) ? (int) $data['warranty_months'] : null;
+        }
+
+        if ($item === null && $business->hasFeature('serial_numbers')) {
+            $attributes['track_serials'] = (bool) ($data['track_serials'] ?? false);
+        }
+
+        return DB::transaction(function () use ($item, $attributes) {
+            if ($item === null) {
+                return Item::create($attributes);
+            }
+
+            $item->update($attributes);
+
+            return $item;
+        });
+    }
+
+    private function quantity(array $data, string $field, Unit $unit, bool $allowZero): ?int
+    {
+        if (blank($data[$field] ?? null)) {
+            return null;
+        }
+
+        try {
+            $milli = Quantity::parse((string) $data[$field], $unit->allows_decimal);
+        } catch (InvalidArgumentException) {
+            throw ValidationException::withMessages([$field => $unit->allows_decimal
+                ? __('Enter a number with up to 3 decimals.')
+                : __(':unit is counted in whole numbers.', ['unit' => $unit->name])]);
+        }
+
+        if ($milli < 0 || (! $allowZero && $milli === 0)) {
+            throw ValidationException::withMessages([$field => __('Enter a number above zero.')]);
+        }
+
+        return $milli;
+    }
+
+    private function nextSku(): string
+    {
+        $highest = Item::where('sku', 'like', 'ITM-%')->pluck('sku')
+            ->map(fn (string $sku) => (int) substr($sku, 4))
+            ->max() ?? 0;
+
+        return sprintf('ITM-%05d', $highest + 1);
+    }
+}

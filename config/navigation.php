@@ -4,6 +4,7 @@
 // holds its permission (null = everyone in the shop). Later modules append here.
 return [
     ['label' => 'Dashboard', 'route' => 'dashboard', 'icon' => 'heroicon-o-home', 'permission' => null],
+    ['label' => 'Items', 'route' => 'items.index', 'icon' => 'heroicon-o-cube', 'permission' => 'items.view'],
     ['label' => 'Staff', 'route' => 'staff.index', 'icon' => 'heroicon-o-users', 'permission' => 'staff.manage'],
     ['label' => 'Settings', 'route' => 'settings.edit', 'icon' => 'heroicon-o-cog-6-tooth', 'permission' => 'settings.manage'],
 ];

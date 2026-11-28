@@ -26,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
         // Platform admins may do anything, in any shop.
         Gate::before(fn ($user) => $user->is_super_admin ? true : null);
 
+        // Cost prices: people who buy stock or see profit. Never cashiers or store staff.
+        Gate::define('view-cost', fn ($user) => $user->can('purchases.manage') || $user->can('reports.profit'));
+
         View::composer('layouts.app', AppLayoutComposer::class);
 
         // Stamps a form with the shop it was rendered for (see SetCurrentBusiness).

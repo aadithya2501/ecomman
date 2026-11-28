@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Catalogue\CategoryController;
+use App\Http\Controllers\Catalogue\ItemController;
 use App\Http\Controllers\Catalogue\UnitController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Platform\BusinessController as PlatformBusinessController;
@@ -33,9 +34,12 @@ Route::middleware(['auth', 'business'])->group(function () {
     });
 
     Route::middleware('can:items.manage')->group(function () {
+        Route::resource('items', ItemController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('units', UnitController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
     });
+
+    Route::resource('items', ItemController::class)->only(['index', 'show'])->middleware('can:items.view');
 
     // Placeholder until the settings module lands (Plan 2).
     Route::view('/settings', 'placeholder', ['title' => 'Settings'])
