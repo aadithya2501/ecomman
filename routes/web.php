@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SwitchBusinessController;
 use App\Http\Controllers\ThemeController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,6 +14,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::patch('/me/theme', [ThemeController::class, 'update'])->name('theme.update');
+    Route::post('/business/switch', SwitchBusinessController::class)->name('business.switch');
 });
 
 Route::middleware(['auth', 'business'])->group(function () {

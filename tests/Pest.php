@@ -25,3 +25,11 @@ function actingInBusiness(string $role = 'owner', ?\App\Models\Business $busines
 
     return [$user, $business];
 }
+
+/** Add an existing user to another shop with a role. */
+function joinShop(\App\Models\User $user, \App\Models\Business $business, string $role, bool $active = true): void
+{
+    app(\App\Actions\Businesses\SetupDefaultRoles::class)->handle($business);
+    $user->businesses()->attach($business, ['is_active' => $active]);
+    $user->assignRoleIn($business, $role);
+}
