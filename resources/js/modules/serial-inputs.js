@@ -6,12 +6,15 @@ const MAX_ROWS = 500;
  * <div data-serial-inputs data-quantity-input="#quantity" [data-enabled-by="#track_serials"] data-old='["A"]'>
  * Keeps one serial text box per unit as the quantity changes, preserving what was typed.
  */
-export function initSerialInputs() {
-    $('[data-serial-inputs]').each(function () {
+export function initSerialInputs(root = document) {
+    $(root).find('[data-serial-inputs]').each(function () {
         const $wrap = $(this);
+        if ($wrap.data('serial-ready')) return;
+        $wrap.data('serial-ready', true);
         const $list = $wrap.find('[data-serial-list]');
-        const $qty = $($wrap.data('quantity-input'));
-        const $toggle = $wrap.data('enabled-by') ? $($wrap.data('enabled-by')) : null;
+        const $form = $wrap.closest('form');
+        const $qty = $form.find($wrap.data('quantity-input'));
+        const $toggle = $wrap.data('enabled-by') ? $form.find($wrap.data('enabled-by')) : null;
         const old = $wrap.data('old') || [];
         const placeholder = $wrap.data('placeholder') || '';
 

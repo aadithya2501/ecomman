@@ -24,7 +24,7 @@ it('deletes a shop: its staff are logged out and it can be restored', function (
     $this->actingAs(admin());
 
     $this->delete("/platform/businesses/{$b->id}")->assertRedirect(route('platform.businesses.index'));
-    $this->get('/platform/businesses')->assertSee(__('Deleted shops'))->assertSee(route('platform.businesses.restore', $b->id));
+    $this->get('/platform/businesses?status=deleted')->assertSee($b->name)->assertSee(route('platform.businesses.restore', $b->id));
 
     $this->actingAs($owner)->withSession(['business_id' => $b->id])->get('/')->assertRedirect(route('login'));
 

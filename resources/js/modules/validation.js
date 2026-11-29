@@ -17,6 +17,41 @@ function messages() {
     }
 }
 
+const OPTIONS = {
+    ignore: ':hidden:not([data-validate-hidden]), [disabled]',
+    errorElement: 'p',
+    // The plugin also puts errorClass on the invalid input, so keep it a bare marker.
+    errorClass: 'js-error',
+    validClass: '',
+    errorPlacement($error, $element) {
+        $error.addClass('mt-1.5 text-sm text-red-600 dark:text-red-400');
+        // Inside the field's own wrapper: an explicit [data-field], else the
+        // nearest div or fieldset, but never outside the field's own form.
+        const $form = $element.closest('form');
+        let $wrapper = $element.closest('[data-field]');
+        if (!$wrapper.length) $wrapper = $element.closest('fieldset, div');
+        if (!$wrapper.length || !$.contains($form[0], $wrapper[0])) $wrapper = $element.parent();
+        $error.appendTo($wrapper);
+    },
+    highlight(element) {
+        $(element).addClass(ERROR_RING).attr('aria-invalid', 'true');
+    },
+    unhighlight(element) {
+        $(element).removeClass(ERROR_RING).removeAttr('aria-invalid');
+    },
+    onfocusout(element) {
+        if (!this.checkable(element)) this.element(element);
+    },
+};
+
+/** Attach validation to every POST form inside $root (the page, or a pop-up just opened). */
+export function validateForms($root) {
+    if (!$.validator) return;
+    $($root).find('form').not('[method="GET"], [method="get"], [data-skip-validation], [data-ajax]').each(function () {
+        if (!$(this).data('validator')) $(this).validate(OPTIONS);
+    });
+}
+
 /** Does this field's unit allow decimals? data-decimals="1|0", or the selected option of data-decimals-from. */
 function allowsDecimals(element) {
     const $el = $(element);
@@ -96,38 +131,18 @@ export function initValidation() {
     if (!$.validator) return;
     addMethods(messages());
 
-    $('form').not('[method="GET"], [method="get"], [data-skip-validation]').each(function () {
-        $(this).validate({
-            ignore: ':hidden:not([data-validate-hidden]), [disabled]',
-            errorElement: 'p',
-            // The plugin also puts errorClass on the invalid input, so keep it a bare marker.
-            errorClass: 'js-error',
-            validClass: '',
-            errorPlacement($error, $element) {
-                $error.addClass('mt-1.5 text-sm text-red-600 dark:text-red-400');
-                // Inside the field's own wrapper: an explicit [data-field], else the
-                // nearest div or fieldset, but never outside the field's own form.
-                const $form = $element.closest('form');
-                let $wrapper = $element.closest('[data-field]');
-                if (!$wrapper.length) $wrapper = $element.closest('fieldset, div');
-                if (!$wrapper.length || !$.contains($form[0], $wrapper[0])) $wrapper = $element.parent();
-                $error.appendTo($wrapper);
-            },
-            highlight(element) {
-                $(element).addClass(ERROR_RING).attr('aria-invalid', 'true');
-            },
-            unhighlight(element) {
-                $(element).removeClass(ERROR_RING).removeAttr('aria-invalid');
-            },
-            onfocusout(element) {
-                if (!this.checkable(element)) this.element(element);
-            },
-        });
-    });
+    validateForms(document);
 
     // A server error under a field goes away once the person edits that field.
+    // Clearing on input (not on blur) also stops the Save button jumping away
+    // from the pointer when an error line disappears mid-click.
     $(document).on('input change', 'input, select, textarea', function () {
-        $(this).closest('div, fieldset').find('[data-server-error]').remove();
+        const $wrapper = $(this).closest('[data-field], div, fieldset');
+        $wrapper.find('[data-server-error]').remove();
+        if ($(this).attr('aria-invalid')) {
+            $wrapper.find('p.js-error').hide();
+            $(this).removeClass(ERROR_RING).removeAttr('aria-invalid');
+        }
     });
 
     // Re-check quantities when their unit changes.

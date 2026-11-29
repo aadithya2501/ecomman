@@ -9,6 +9,7 @@
 @endphp
 
 @section('content')
+    <div data-reload-on-save class="hidden"></div>
     <a href="{{ route('items.index') }}" class="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white"><x-heroicon-m-arrow-left class="size-4" />{{ __('Items') }}</a>
 
     <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
@@ -20,10 +21,10 @@
             </p>
         </div>
         <div class="flex flex-wrap gap-2">
-            @can('stock.receive')<x-button :href="route('stock.in.create', $item)" variant="secondary"><x-heroicon-m-arrow-down-tray class="size-4" />{{ __('Stock in') }}</x-button>@endcan
-            @can('stock.adjust')<x-button :href="route('stock.adjust.create', $item)" variant="secondary"><x-heroicon-m-adjustments-horizontal class="size-4" />{{ __('Adjust') }}</x-button>@endcan
+            @can('stock.receive')<x-button :href="route('stock.in.create', $item)" variant="secondary" data-modal><x-heroicon-m-arrow-down-tray class="size-4" />{{ __('Stock in') }}</x-button>@endcan
+            @can('stock.adjust')<x-button :href="route('stock.adjust.create', $item)" variant="secondary" data-modal><x-heroicon-m-adjustments-horizontal class="size-4" />{{ __('Adjust') }}</x-button>@endcan
             @can('items.manage')
-                <x-button :href="route('items.edit', $item)" variant="secondary"><x-heroicon-m-pencil-square class="size-4" />{{ __('Edit') }}</x-button>
+                <x-button :href="route('items.edit', $item)" variant="secondary" data-modal data-modal-size="drawer"><x-heroicon-m-pencil-square class="size-4" />{{ __('Edit') }}</x-button>
                 <form method="POST" action="{{ route('items.destroy', $item) }}" data-confirm="{{ __('Delete :name? Its stock history is kept and you can restore it later.', ['name' => $item->name]) }}">
                     @csrf @method('DELETE') @businessField
                     <x-button variant="secondary" class="text-red-600 dark:text-red-400"><x-heroicon-m-trash class="size-4" />{{ __('Delete') }}</x-button>
@@ -32,7 +33,7 @@
         </div>
     </div>
 
-    <div class="mt-6 grid gap-4 lg:grid-cols-3">
+    <div class="mt-6 grid shrink-0 gap-4 lg:grid-cols-3">
         <x-card class="p-5">
             <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">{{ __('In stock') }}</p>
             <p @class(['mt-2 text-3xl font-semibold tabular-nums tracking-tight', 'text-red-600 dark:text-red-400' => $item->stock_qty_milli < 0, 'text-amber-600 dark:text-amber-400' => $item->stock_qty_milli >= 0 && $item->isLowStock()])>
@@ -70,6 +71,9 @@
         @if ($item->track_serials)
             @include('catalogue.items._serials')
         @endif
-        @include('catalogue.items._movements')
+        <div class="mt-6 flex h-[30rem] flex-col">
+            <h3 class="mb-2 text-sm font-semibold">{{ __('Stock history') }}</h3>
+            <x-data-table :source="route('items.movements', $item)" :columns="$historyColumns" :page="$historyPage" :order="[[0, 'desc']]" :empty="__('No stock changes yet.')" />
+        </div>
     @endcan
 @endsection

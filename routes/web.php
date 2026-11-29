@@ -49,13 +49,14 @@ Route::middleware(['auth', 'business'])->group(function () {
     Route::middleware('can:items.manage')->group(function () {
         Route::resource('items', ItemController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
         Route::post('/items/{item}/restore', [ItemController::class, 'restore'])->withTrashed()->name('items.restore');
-        Route::resource('units', UnitController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('units', UnitController::class)->except(['show']);
         Route::post('/units/{unit}/restore', [UnitController::class, 'restore'])->withTrashed()->name('units.restore');
-        Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('categories', CategoryController::class)->except(['show']);
         Route::post('/categories/{category}/restore', [CategoryController::class, 'restore'])->withTrashed()->name('categories.restore');
     });
 
     Route::resource('items', ItemController::class)->only(['index', 'show'])->middleware('can:items.view');
+    Route::get('/items/{item}/movements', [ItemController::class, 'movements'])->middleware('can:stock.view')->name('items.movements');
 
     Route::get('/stock/low', LowStockController::class)->middleware('can:stock.view')->name('stock.low');
     Route::middleware('can:stock.receive')->group(function () {

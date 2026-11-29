@@ -6,7 +6,7 @@
     @if ($serials->isEmpty())
         <p class="px-5 py-8 text-center text-sm text-zinc-500">{{ __('No serial numbers recorded yet.') }}</p>
     @else
-        <ul class="grid gap-px bg-zinc-100 sm:grid-cols-2 lg:grid-cols-3 dark:bg-white/5">
+        <ul class="grid max-h-64 gap-px overflow-y-auto bg-zinc-100 sm:grid-cols-2 lg:grid-cols-3 dark:bg-white/5">
             @foreach ($serials as $serial)
                 <li class="flex items-center justify-between bg-surface px-5 py-2.5 dark:bg-zinc-900">
                     <span class="font-mono text-sm">{{ $serial->serial }}</span>

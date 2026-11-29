@@ -9,7 +9,7 @@ it('removes a cashier, who is then logged out and listed as removed', function (
 
     $this->delete("/staff/{$cashier->id}")->assertRedirect(route('staff.index'));
 
-    $this->get('/staff')->assertSee(__('Removed'))->assertSee(route('staff.restore', $cashier->id));
+    $this->get('/staff?status=removed')->assertSee('Anu')->assertSee(route('staff.restore', $cashier->id));
     $this->actingAs($cashier)->withSession(['business_id' => $b->id])->get('/')->assertRedirect(route('login'));
 });
 

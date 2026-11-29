@@ -1,14 +1,16 @@
-@extends('layouts.app')
+@extends(\App\Support\Ui\Layout::forRequest())
+
+@section('modal-size', 'drawer')
 
 @section('title', __('Add a shop'))
 
 @section('content')
     <div class="mx-auto max-w-2xl">
-        <a href="{{ route('platform.businesses.index') }}" class="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white"><x-heroicon-m-arrow-left class="size-4" />{{ __('Shops') }}</a>
-        <h2 class="mt-3 text-xl font-semibold tracking-tight">{{ __('Add a shop') }}</h2>
+        <a data-page-only href="{{ route('platform.businesses.index') }}" class="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white"><x-heroicon-m-arrow-left class="size-4" />{{ __('Shops') }}</a>
+        <h2 data-page-only class="mt-3 text-xl font-semibold tracking-tight">{{ __('Add a shop') }}</h2>
         <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ __('The shop type sets up sensible defaults. The owner can change them later.') }}</p>
 
-        <form method="POST" action="{{ route('platform.businesses.store') }}" class="mt-6 space-y-6">
+        <form method="POST" action="{{ route('platform.businesses.store') }}" class="mt-6 space-y-6 [#app-modal_&]:mt-0">
             @csrf
             <x-card class="p-6">
                 <h3 class="text-sm font-semibold">{{ __('Shop') }}</h3>
@@ -58,7 +60,7 @@
             </x-card>
 
             <div class="flex justify-end gap-3">
-                <x-button :href="route('platform.businesses.index')" variant="secondary">{{ __('Cancel') }}</x-button>
+                <x-button :href="route('platform.businesses.index')" variant="secondary" data-modal-close>{{ __('Cancel') }}</x-button>
                 <x-button>{{ __('Create shop') }}</x-button>
             </div>
         </form>

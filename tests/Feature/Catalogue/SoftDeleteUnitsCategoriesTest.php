@@ -13,7 +13,7 @@ it('deletes and restores a category', function () {
     $this->delete("/categories/{$cat->id}")->assertRedirect(route('categories.index'));
     expect(Category::count())->toBe(0)->and(Category::withTrashed()->count())->toBe(1);
 
-    $this->get('/categories')->assertSee(__('Deleted'))->assertSee(route('categories.restore', $cat));
+    $this->get('/categories?status=deleted')->assertSee('Pens')->assertSee(route('categories.restore', $cat));
     $this->post("/categories/{$cat->id}/restore")->assertRedirect(route('categories.index'));
     expect(Category::count())->toBe(1);
 });

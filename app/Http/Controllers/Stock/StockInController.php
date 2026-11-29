@@ -9,6 +9,8 @@ use App\Support\Quantity;
 use App\Support\Stock\SerialRegistry;
 use App\Support\Stock\StockLedger;
 use App\Support\Stock\StockQuantityInput;
+use App\Http\Responses\FormResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +23,7 @@ final class StockInController extends Controller
         return view('stock.in', ['item' => $item->load(['unit', 'altUnit'])]);
     }
 
-    public function store(Request $request, Item $item, StockLedger $ledger, SerialRegistry $serials): RedirectResponse
+    public function store(Request $request, Item $item, StockLedger $ledger, SerialRegistry $serials): JsonResponse|RedirectResponse
     {
         $data = $request->validate([
             'quantity' => ['required', 'string', 'max:20'],
@@ -41,8 +43,8 @@ final class StockInController extends Controller
             }
         });
 
-        return redirect()->route('items.show', $item)->with('status', __('Added :qty to stock.', [
+        return FormResponse::done($request, __('Added :qty to stock.', [
             'qty' => Quantity::format($milli).' '.$item->unit->code,
-        ]));
+        ]), route('items.show', $item));
     }
 }

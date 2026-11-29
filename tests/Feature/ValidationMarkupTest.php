@@ -58,5 +58,5 @@ it('marks staff email and password', function () {
 it('marks unit codes', function () {
     actingInBusiness('owner');
 
-    expect($this->get('/units')->getContent())->toMatch('/name="code"[^>]*data-rule-unitcode="true"/');
+    expect($this->get('/units/create')->getContent())->toMatch('/name="code"[^>]*data-rule-unitcode="true"/');
 });

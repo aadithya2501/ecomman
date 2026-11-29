@@ -196,6 +196,30 @@ without further questions; the details below are Claude's calls.*
   and borders). Each works in light and dark. Saved per person, applied by
   the server before the page paints. The shop's brand colour still applies on top.
 
+## Desktop-app layout, pop-ups and DataTables (added 2026-11-28)
+
+*Asked for by the owner: "make the CRUD operations add/edit/delete all in
+modals and load tables in DataTables… make the pages feel like a desktop app,
+avoid scrolling if you can". The owner approved the design below.*
+
+- **App shell:** on screens `lg` and up the window never scrolls. Sidebar and
+  top bar are fixed; the page area fills the rest; long pages scroll inside
+  that area; list pages fill it with a table whose header row and footer stay
+  put while only the rows scroll. Phones keep normal page scrolling.
+- **DataTables (jquery `datatables.net` 2.1.8):** items, low stock, staff,
+  units, categories, platform shops and stock history. Rows come from the
+  server 50 at a time (search, sort, paging, filters done in SQL, always inside
+  the current shop). Cells are rendered and escaped on the server, so
+  permission rules (no cost for cashiers) stay on the server.
+- **Pop-ups:** add / edit / delete / restore / stock in / adjust / import open
+  over the page and save without a reload, then refresh the table in place and
+  show a toast. Validation errors appear inside the pop-up. The item form opens
+  as a wide panel from the right; everything else is a centred pop-up. Deletes
+  confirm in a small pop-up. Every action still works as a normal page when
+  JavaScript is off (same URLs).
+- **Keyboard:** `/` search, `N` add, `Esc` close, `Enter` save.
+- Item detail and Settings stay pages.
+
 ## Left to the builder
 
 Visual details within the stated look, internal file layout, which Laravel

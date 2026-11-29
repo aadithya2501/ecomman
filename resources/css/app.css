@@ -93,3 +93,189 @@ html.dark[data-palette='contrast'] {
     }
 }
 
+
+/* ---------- Pop-ups ---------- */
+/* Page headings and back links are hidden when a form is shown in a pop-up. */
+#app-modal [data-page-only] {
+    display: none;
+}
+
+/* ---------- Row action buttons ---------- */
+@layer components {
+    .row-action {
+        @apply inline-grid size-8 place-items-center rounded-lg text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white;
+    }
+
+    .row-action-danger {
+        @apply hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400;
+    }
+}
+
+/* ---------- DataTables (server-side), styled to match the app ---------- */
+.dt-card .dt-container {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+.dt-card .dt-layout-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    border-top: 1px solid var(--color-zinc-100);
+    padding: 0.625rem 1.25rem;
+}
+
+.dark .dt-card .dt-layout-row {
+    border-color: rgb(255 255 255 / 0.05);
+}
+
+/* Only the rows scroll; the header row stays put. */
+.dt-card .dt-layout-row.dt-layout-table {
+    display: block;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: auto;
+    border-top: 0;
+    padding: 0;
+}
+
+.dt-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-zinc-100);
+    padding: 0.75rem 1.25rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    color: var(--color-zinc-500);
+    white-space: nowrap;
+}
+
+.dark .dt-table thead th {
+    background: var(--color-zinc-900);
+    border-color: rgb(255 255 255 / 0.05);
+    color: var(--color-zinc-400);
+}
+
+.dt-table tbody td {
+    border-top: 1px solid var(--color-zinc-100);
+    padding: 0.7rem 1.25rem;
+    vertical-align: middle;
+}
+
+.dark .dt-table tbody td {
+    border-color: rgb(255 255 255 / 0.05);
+}
+
+.dt-table tbody tr:first-child td {
+    border-top: 0;
+}
+
+.dt-table tbody tr:hover td {
+    background: var(--color-zinc-50);
+}
+
+.dark .dt-table tbody tr:hover td {
+    background: rgb(255 255 255 / 0.03);
+}
+
+.dt-table td.dt-empty {
+    padding: 4rem 1.25rem;
+    text-align: center;
+    color: var(--color-zinc-500);
+}
+
+/* Sort indicators */
+.dt-table th.dt-orderable-asc,
+.dt-table th.dt-orderable-desc {
+    cursor: pointer;
+}
+
+.dt-table th .dt-column-order::after {
+    content: '↕';
+    margin-left: 0.35rem;
+    opacity: 0.35;
+}
+
+.dt-table th.dt-ordering-asc .dt-column-order::after {
+    content: '↑';
+    opacity: 1;
+}
+
+.dt-table th.dt-ordering-desc .dt-column-order::after {
+    content: '↓';
+    opacity: 1;
+}
+
+.dt-table th:not(.dt-orderable-asc):not(.dt-orderable-desc) .dt-column-order {
+    display: none;
+}
+
+.dt-card .dt-info {
+    font-size: 0.8125rem;
+    color: var(--color-zinc-500);
+}
+
+.dt-card .dt-paging nav {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.dt-card .dt-paging .dt-paging-button {
+    min-width: 2rem;
+    border-radius: 0.5rem;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.8125rem;
+    color: var(--color-zinc-600);
+}
+
+.dark .dt-card .dt-paging .dt-paging-button {
+    color: var(--color-zinc-300);
+}
+
+.dt-card .dt-paging .dt-paging-button:hover:not(.disabled) {
+    background: var(--color-zinc-100);
+}
+
+.dark .dt-card .dt-paging .dt-paging-button:hover:not(.disabled) {
+    background: rgb(255 255 255 / 0.05);
+}
+
+.dt-card .dt-paging .dt-paging-button.current {
+    background: color-mix(in oklab, var(--color-accent) 12%, transparent);
+    color: var(--color-accent);
+    font-weight: 600;
+}
+
+.dt-card .dt-paging .dt-paging-button.disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.dt-card .dt-processing {
+    position: absolute;
+    left: 50%;
+    top: 3.5rem;
+    z-index: 2;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background: var(--color-zinc-900);
+    padding: 0.35rem 0.9rem;
+    font-size: 0.75rem;
+    color: white;
+}
+
+.dt-card .dt-processing > div:last-child {
+    display: none; /* DataTables' animated dots */
+}
+
+.dt-card {
+    position: relative;
+}

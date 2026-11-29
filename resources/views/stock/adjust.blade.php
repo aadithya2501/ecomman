@@ -1,11 +1,11 @@
-@extends('layouts.app')
+@extends(\App\Support\Ui\Layout::forRequest())
 
 @section('title', __('Adjust stock'))
 
 @section('content')
     <div class="mx-auto max-w-xl">
         @include('stock._header', ['title' => __('Adjust stock')])
-        <x-card class="mt-6 p-6">
+        <x-card class="mt-6 p-6 [#app-modal_&]:mt-0 [#app-modal_&]:p-0 [#app-modal_&]:shadow-none [#app-modal_&]:ring-0">
             <form method="POST" action="{{ route('stock.adjust.store', $item) }}" class="space-y-5">
                 @csrf @businessField
                 <fieldset>
@@ -38,7 +38,7 @@
                     :options="collect(\App\Enums\AdjustmentReason::cases())->mapWithKeys(fn ($r) => [$r->value => $r->label()])->all()" required />
                 <x-form.input name="note" :label="__('Note (optional)')" maxlength="255" />
                 <div class="flex justify-end gap-3">
-                    <x-button :href="route('items.show', $item)" variant="secondary">{{ __('Cancel') }}</x-button>
+                    <x-button :href="route('items.show', $item)" variant="secondary" data-modal-close>{{ __('Cancel') }}</x-button>
                     <x-button>{{ __('Save adjustment') }}</x-button>
                 </div>
             </form>
