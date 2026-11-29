@@ -52,7 +52,9 @@ final class DataTable
         $query = clone $this->query;
         $total = (clone $query)->toBase()->getCountForPagination();
 
-        $search = trim((string) (is_array($request->input('search')) ? ($request->input('search')['value'] ?? '') : ''));
+        $raw = $request->input('search');
+        $value = is_array($raw) ? ($raw['value'] ?? '') : '';
+        $search = is_string($value) ? trim($value) : '';   // a crafted search[value][] is ignored
         if ($search !== '' && $this->searchColumns !== []) {
             $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search).'%';
             $query->where(function (Builder $w) use ($like) {
@@ -84,7 +86,10 @@ final class DataTable
         $applied = false;
 
         foreach ($orders as $order) {
-            $index = filter_var($order['column'] ?? null, FILTER_VALIDATE_INT);
+            if (! is_array($order)) {
+                continue;
+            }
+            $index = is_scalar($order['column'] ?? null) ? filter_var($order['column'], FILTER_VALIDATE_INT) : false;
             $key = $index === false ? null : ($keys[$index] ?? null);
             $sql = $key ? ($this->columns[$key]['sort'] ?? null) : null;
             if ($sql === null) {
@@ -94,7 +99,8 @@ final class DataTable
                 $query->reorder();
                 $applied = true;
             }
-            $query->orderBy($sql, strtolower((string) ($order['dir'] ?? '')) === 'desc' ? 'desc' : 'asc');
+            $dir = $order['dir'] ?? '';
+            $query->orderBy($sql, is_string($dir) && strtolower($dir) === 'desc' ? 'desc' : 'asc');
         }
 
         $tieBreak = 'asc';

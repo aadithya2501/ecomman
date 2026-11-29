@@ -1,6 +1,10 @@
 import $ from 'jquery';
 import DataTable from 'datatables.net';
 import { text } from './messages';
+import { showToast } from './toast';
+
+// Never show DataTables' own alert() boxes; problems become a toast instead.
+DataTable.ext.errMode = 'none';
 
 /**
  * Server-side DataTables for every table[data-datatable]. The first page is
@@ -44,6 +48,10 @@ export function initDataTables() {
                 paginate: { first: '«', previous: '‹', next: '›', last: '»' },
                 aria: { paginate: { first: text('dtFirst'), previous: text('dtPrevious'), next: text('dtNext'), last: text('dtLast') } },
             },
+        });
+
+        $table.on('dt-error.dt', (event, settings, techNote, message) => {
+            if (window.console) window.console.warn(message);
         });
 
         let timer = null;

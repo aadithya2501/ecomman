@@ -58,8 +58,9 @@ export function openUrl(url, size) {
             const $content = $html.filter('[data-modal-content]').add($html.find('[data-modal-content]')).first();
             open($content.data('title'), $content.length ? $content : $html, size || $content.data('size'));
         })
-        .fail(() => {
-            window.location.href = url; // fall back to the full page
+        .fail((xhr) => {
+            if (xhr.status === 409) return; // switched shops in another tab: handled globally
+            window.location.href = url; // otherwise fall back to the full page
         });
 }
 

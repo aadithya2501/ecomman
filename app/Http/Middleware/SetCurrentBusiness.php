@@ -38,9 +38,11 @@ final class SetCurrentBusiness
         }
 
         if ($this->isForAnotherShop($request, $business)) {
-            $message = __('You switched shops in another tab. This page was for a different shop, so nothing was saved. Please reload and try again.');
+            $message = $request->isMethodSafe()
+                ? __('You switched shops in another tab. Reload this page to see the current shop.')
+                : __('You switched shops in another tab. This page was for a different shop, so nothing was saved. Please reload and try again.');
 
-            return $request->expectsJson()
+            return $request->expectsJson() || $request->isMethodSafe()
                 ? response()->json(['message' => $message], 409)
                 : redirect()->back()->with('error', $message);
         }
@@ -58,11 +60,10 @@ final class SetCurrentBusiness
      */
     private function isForAnotherShop(Request $request, Business $business): bool
     {
-        if ($request->isMethodSafe()) {
-            return false;
-        }
-
-        $claimed = $request->header('X-Business-Id') ?? $request->input('_business');
+        // Loads (tables, pop-ups) carry the header; saves carry the header or the form field.
+        $claimed = $request->isMethodSafe()
+            ? $request->header('X-Business-Id')
+            : ($request->header('X-Business-Id') ?? $request->input('_business'));
 
         return $claimed !== null && (string) $claimed !== (string) $business->id;
     }

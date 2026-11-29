@@ -8,6 +8,7 @@ import { initValidation } from './modules/validation';
 import { initDataTables } from './modules/datatable';
 import { initModals } from './modules/modal';
 import { initShortcuts } from './modules/shortcuts';
+import { showToast } from './modules/toast';
 
 window.$ = window.jQuery = $;
 
@@ -21,6 +22,19 @@ $.ajaxSetup({
         // Lets the server refuse a write from a tab that was opened for another shop.
         ...(businessId ? { 'X-Business-Id': businessId } : {}),
     },
+});
+
+// The shop was switched in another tab: say so and reload into the current shop.
+$(document).ajaxError((event, xhr) => {
+    if (xhr.status !== 409) return;
+    let message = '';
+    try {
+        message = (xhr.responseJSON || JSON.parse(xhr.responseText)).message;
+    } catch (e) {
+        message = '';
+    }
+    showToast(message, 'error');
+    setTimeout(() => window.location.reload(), 2500);
 });
 
 $(() => {

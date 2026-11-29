@@ -6,7 +6,7 @@ const B = 'http://127.0.0.1:8123';
 (async () => {
   const browser = await chromium.launch(); const errors = []; const R = []; const ok = (n, c) => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}`);
   const login = async (opts, email) => { const ctx = await browser.newContext(opts); const p = await ctx.newPage();
-    p.on('pageerror', e => errors.push(e.message)); await p.goto(B + '/login'); await p.fill('#email', email); await p.fill('#password', 'password');
+    p.on('pageerror', e => errors.push(e.message)); p.on('dialog', d => { errors.push('dialog: ' + d.message()); d.dismiss(); }); await p.goto(B + '/login'); await p.fill('#email', email); await p.fill('#password', 'password');
     await Promise.all([p.waitForNavigation(), p.click('button[type=submit]')]); return p; };
   const fits = (p) => p.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1);
   const desk = { viewport: { width: 1280, height: 800 } };

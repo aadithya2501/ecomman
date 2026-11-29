@@ -16,15 +16,17 @@
             </tr>
         </thead>
         <tbody>
-            @forelse ($page['data'] as $row)
+            {{-- No placeholder row when empty: DataTables would read it as data. It shows $empty itself. --}}
+            @foreach ($page['data'] as $row)
                 <tr>
                     @foreach ($columns as $column)
                         <td class="{{ $column['className'] }}">{!! $row[$column['data']] !!}</td>
                     @endforeach
                 </tr>
-            @empty
-                <tr><td colspan="{{ count($columns) }}" class="dt-empty">{{ $empty }}</td></tr>
-            @endforelse
+            @endforeach
         </tbody>
     </table>
+    @if ($page['data'] === [])
+        <noscript><p class="px-5 py-16 text-center text-sm text-zinc-500">{{ $empty }}</p></noscript>
+    @endif
 </div>

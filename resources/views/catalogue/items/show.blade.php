@@ -8,8 +8,6 @@
     use App\Support\Quantity;
 @endphp
 
-@section('fill', '1')
-
 @section('content')
     <div data-reload-on-save class="hidden"></div>
     <a href="{{ route('items.index') }}" class="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white"><x-heroicon-m-arrow-left class="size-4" />{{ __('Items') }}</a>
@@ -73,7 +71,7 @@
         @if ($item->track_serials)
             @include('catalogue.items._serials')
         @endif
-        <div class="mt-6 flex min-h-[18rem] flex-1 flex-col">
+        <div class="mt-6 flex h-[30rem] flex-col">
             <h3 class="mb-2 text-sm font-semibold">{{ __('Stock history') }}</h3>
             <x-data-table :source="route('items.movements', $item)" :columns="$historyColumns" :page="$historyPage" :order="[[0, 'desc']]" :empty="__('No stock changes yet.')" />
         </div>
